@@ -96,7 +96,7 @@ namespace RevoBattle.Editor
 
                 GameObject player = CreatePlayer(spawns[0].position, rifle, roster, flow, zone);
                 RevoBattle.UI.MobileInputBridge mobileInput = SetupMainCamera(player.transform);
-                CreateHud(flow, roster, player.GetComponent<Health>(), player.GetComponent<RevoBattle.Combat.WeaponController>(), zone, mobileInput);
+                CreateHud(flow, roster, player.GetComponent<Health>(), player.GetComponent<RevoBattle.Combat.WeaponController>(), zone, mobileInput, player.transform);
 
                 string scenePath = "Assets/Scenes/" + Names[i] + ".unity";
                 EditorSceneManager.SaveScene(scene, scenePath);
@@ -365,7 +365,7 @@ namespace RevoBattle.Editor
         }
 
         private static void CreateHud(MatchFlowController flow, MatchRoster roster,
-            RevoBattle.Combat.Health health, RevoBattle.Combat.WeaponController weapon, ZoneController zone, RevoBattle.UI.MobileInputBridge mobileInput)
+            RevoBattle.Combat.Health health, RevoBattle.Combat.WeaponController weapon, ZoneController zone, RevoBattle.UI.MobileInputBridge mobileInput, Transform player)
         {
             GameObject canvasObject = new GameObject("REVO Match HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             Canvas canvas = canvasObject.GetComponent<Canvas>();
@@ -403,6 +403,7 @@ namespace RevoBattle.Editor
             so.FindProperty("startButton").objectReferenceValue = startButton;
             so.ApplyModifiedPropertiesWithoutUndo();
             CreateMobileControls(canvasObject.transform, mobileInput);
+            CreateMinimap(canvasObject.transform, player);
         }
 
         private static Button HudButton(Transform parent, string name, string label, Vector2 anchor, Vector2 position, Vector2 size)
@@ -420,6 +421,54 @@ namespace RevoBattle.Editor
             caption.text = label;
             AddLocalizedLabel(caption, label, ArabicActionLabel(label));
             return obj.GetComponent<Button>();
+        }
+
+        private static void CreateMinimap(Transform canvas, Transform player)
+        {
+            RenderTexture texture = EnsureMinimapTexture();
+            GameObject cameraObject = new GameObject("Minimap Camera", typeof(Camera), typeof(RevoBattle.World.MinimapCameraFollow));
+            Camera minimapCamera = cameraObject.GetComponent<Camera>();
+            minimapCamera.orthographic = true;
+            minimapCamera.orthographicSize = 52f;
+            minimapCamera.clearFlags = CameraClearFlags.SolidColor;
+            minimapCamera.backgroundColor = new Color(0.08f, 0.11f, 0.14f, 1f);
+            minimapCamera.targetTexture = texture;
+            minimapCamera.cullingMask = ~(1 << 5);
+            SetReference(cameraObject.GetComponent<RevoBattle.World.MinimapCameraFollow>(), "target", player);
+
+            GameObject frame = new GameObject("Minimap Frame", typeof(RectTransform), typeof(Image));
+            frame.transform.SetParent(canvas, false);
+            RectTransform frameRect = frame.GetComponent<RectTransform>();
+            frameRect.anchorMin = new Vector2(1f, 1f);
+            frameRect.anchorMax = new Vector2(1f, 1f);
+            frameRect.pivot = new Vector2(1f, 1f);
+            frameRect.anchoredPosition = new Vector2(-22f, -124f);
+            frameRect.sizeDelta = new Vector2(190f, 190f);
+            frame.GetComponent<Image>().color = new Color(0.025f, 0.04f, 0.06f, 0.92f);
+
+            GameObject map = new GameObject("Minimap", typeof(RectTransform), typeof(RawImage));
+            map.transform.SetParent(canvas, false);
+            RectTransform mapRect = map.GetComponent<RectTransform>();
+            mapRect.anchorMin = new Vector2(1f, 1f);
+            mapRect.anchorMax = new Vector2(1f, 1f);
+            mapRect.pivot = new Vector2(1f, 1f);
+            mapRect.anchoredPosition = new Vector2(-27f, -129f);
+            mapRect.sizeDelta = new Vector2(180f, 180f);
+            RawImage image = map.GetComponent<RawImage>();
+            image.texture = texture;
+            image.raycastTarget = true;
+        }
+
+        private static RenderTexture EnsureMinimapTexture()
+        {
+            const string path = "Assets/REVO/Content/REVO_Minimap.renderTexture";
+            RenderTexture texture = AssetDatabase.LoadAssetAtPath<RenderTexture>(path);
+            if (texture) return texture;
+            texture = new RenderTexture(256, 256, 16, RenderTextureFormat.ARGB32);
+            texture.name = "REVO Minimap Render Texture";
+            texture.Create();
+            AssetDatabase.CreateAsset(texture, path);
+            return texture;
         }
 
         private static void CreateMobileControls(Transform canvas, RevoBattle.UI.MobileInputBridge input)
