@@ -53,7 +53,9 @@ namespace RevoBattle.Audio
             pool = new AudioSource[PoolSize];
             for (int i = 0; i < pool.Length; i++)
             {
-                AudioSource source = gameObject.AddComponent<AudioSource>();
+                GameObject emitter = new GameObject("SFX Emitter " + i.ToString("00"));
+                emitter.transform.SetParent(transform, false);
+                AudioSource source = emitter.AddComponent<AudioSource>();
                 source.playOnAwake = false;
                 source.spatialBlend = spatialBlend;
                 source.rolloffMode = AudioRolloffMode.Logarithmic;
