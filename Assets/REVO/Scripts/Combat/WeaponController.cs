@@ -31,17 +31,21 @@ namespace RevoBattle.Combat
         private void Awake()
         {
             if (!inventory) inventory = GetComponent<Inventory>();
-            if (equipped) ammo = equipped.magazineSize;
+            if (equipped) ammo = Mathf.Clamp(equipped.magazineSize, 0, 1000);
             RaiseAmmoChanged();
+        }
+
+        private void OnDisable()
+        {
+            CancelReload();
         }
 
         public void Equip(WeaponDefinition definition)
         {
-            if (reloadRoutine != null) StopCoroutine(reloadRoutine);
-            reloadRoutine = null;
-            reloading = false;
+            CancelReload();
             equipped = definition;
-            ammo = equipped ? equipped.magazineSize : 0;
+            ammo = equipped ? Mathf.Clamp(equipped.magazineSize, 0, 1000) : 0;
+            nextShot = 0f;
             RaiseAmmoChanged();
         }
 
@@ -54,6 +58,7 @@ namespace RevoBattle.Combat
                 AudioManager.Instance?.PlayDryFire(soundPosition);
                 return;
             }
+
             nextShot = Time.time + 1f / Mathf.Max(0.05f, equipped.roundsPerSecond);
             ammo--;
             RaiseAmmoChanged();
@@ -61,25 +66,34 @@ namespace RevoBattle.Combat
 
             Camera cam = aimCamera ? aimCamera : Camera.main;
             if (!cam) return;
+
+            float spread = Mathf.Clamp(equipped.spreadDegrees, 0f, 8f);
             Vector3 localDirection = new Vector3(
-                UnityEngine.Random.Range(-equipped.spreadDegrees, equipped.spreadDegrees),
-                UnityEngine.Random.Range(-equipped.spreadDegrees, equipped.spreadDegrees), 1f).normalized;
+                UnityEngine.Random.Range(-spread, spread),
+                UnityEngine.Random.Range(-spread, spread), 1f).normalized;
             Vector3 direction = cam.transform.TransformDirection(localDirection);
             Vector3 rayOrigin = cam.transform.position;
-            if (Physics.Raycast(rayOrigin, direction, out RaycastHit hit, equipped.range,
-                hitMask, QueryTriggerInteraction.Ignore))
+
+            if (Physics.Raycast(rayOrigin, direction, out RaycastHit hit,
+                Mathf.Max(1f, equipped.range), hitMask, QueryTriggerInteraction.Ignore))
             {
-                ArmorAwareDamage.Apply(hit.collider.gameObject, equipped.damage);
+                ArmorAwareDamage.Apply(hit.collider.gameObject, Mathf.Max(0f, equipped.damage));
                 ShotFired?.Invoke(hit.point);
             }
-            else ShotFired?.Invoke(rayOrigin + direction * equipped.range);
+            else
+            {
+                ShotFired?.Invoke(rayOrigin + direction * Mathf.Max(1f, equipped.range));
+            }
         }
 
         public void Reload()
         {
-            if (!equipped || !inventory || reloading || ammo >= equipped.magazineSize) return;
+            if (!isActiveAndEnabled || !equipped || !inventory || reloading ||
+                ammo >= equipped.magazineSize || string.IsNullOrWhiteSpace(equipped.ammoType))
+                return;
+
             int needed = equipped.magazineSize - ammo;
-            if (inventory.Count(equipped.ammoType) <= 0) return;
+            if (needed <= 0 || inventory.Count(equipped.ammoType) <= 0) return;
             reloadRoutine = StartCoroutine(ReloadCoroutine(needed, equipped));
         }
 
@@ -89,15 +103,31 @@ namespace RevoBattle.Combat
             ReloadStarted?.Invoke();
             AudioManager.Instance?.PlayReload(transform.position);
             yield return new WaitForSeconds(Mathf.Max(0f, weapon.reloadSeconds));
+
             if (equipped == weapon && inventory)
             {
-                int transfer = Mathf.Min(requested, inventory.Count(weapon.ammoType));
+                int available = Mathf.Max(0, inventory.Count(weapon.ammoType));
+                int transfer = Mathf.Min(requested, available);
                 if (transfer > 0 && inventory.Remove(weapon.ammoType, transfer))
                     ammo = Mathf.Min(weapon.magazineSize, ammo + transfer);
             }
+
             reloading = false;
             reloadRoutine = null;
             RaiseAmmoChanged();
+            ReloadCompleted?.Invoke();
+        }
+
+        private void CancelReload()
+        {
+            if (reloadRoutine != null)
+            {
+                StopCoroutine(reloadRoutine);
+                reloadRoutine = null;
+            }
+
+            if (!reloading) return;
+            reloading = false;
             ReloadCompleted?.Invoke();
         }
 
