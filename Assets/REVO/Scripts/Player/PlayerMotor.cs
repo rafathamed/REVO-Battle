@@ -52,7 +52,7 @@ namespace RevoBattle.Player
             controller.Move(verticalVelocity * Time.deltaTime);
             if (!wasGrounded && controller.isGrounded)
             {
-                float landingImpact = Mathf.InverseLerp(-2f, 0f, verticalVelocity.y);
+                float landingImpact = Mathf.InverseLerp(-2f, -18f, verticalVelocity.y);
                 AudioManager.Instance?.PlayLanding(transform.position, 0.55f + landingImpact * 0.65f);
             }
             if (planar.sqrMagnitude > 0.02f)
