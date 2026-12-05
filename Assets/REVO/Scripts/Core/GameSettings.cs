@@ -12,12 +12,11 @@ namespace RevoBattle.Core
         {
             if (Instance && Instance != this) { Destroy(gameObject); return; }
             Instance = this; DontDestroyOnLoad(gameObject);
-            Graphics = (GraphicsPreset)PlayerPrefs.GetInt("revo.graphics", (int)GraphicsPreset.Medium);
+            Graphics = (GraphicsPreset)Mathf.Clamp(PlayerPrefs.GetInt("revo.graphics", (int)GraphicsPreset.Medium), 0, 3);
             CameraSensitivity = PlayerPrefs.GetFloat("revo.sensitivity", 2f);
-            MasterVolume = PlayerPrefs.GetFloat("revo.volume", 1f);
-            ApplyGraphics();
+            MasterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat("revo.volume", 1f));\n            AudioListener.volume = MasterVolume;\n            ApplyGraphics();
         }
-        public void SetGraphics(GraphicsPreset preset) { Graphics = preset; PlayerPrefs.SetInt("revo.graphics", (int)preset); ApplyGraphics(); Save(); }
+        public void SetGraphics(GraphicsPreset preset) { Graphics = (GraphicsPreset)Mathf.Clamp((int)preset, 0, 3); PlayerPrefs.SetInt("revo.graphics", (int)preset); ApplyGraphics(); Save(); }
         public void SetSensitivity(float value) { CameraSensitivity = Mathf.Clamp(value, 0.1f, 10f); PlayerPrefs.SetFloat("revo.sensitivity", CameraSensitivity); Save(); }
         public void SetMasterVolume(float value) { MasterVolume = Mathf.Clamp01(value); AudioListener.volume = MasterVolume; PlayerPrefs.SetFloat("revo.volume", MasterVolume); Save(); }
         private void ApplyGraphics()
