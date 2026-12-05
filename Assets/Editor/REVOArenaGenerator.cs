@@ -84,14 +84,8 @@ namespace RevoBattle.Editor
                 GameObject zoneObject = new GameObject("Zone Controller");
                 zoneObject.transform.position = Vector3.zero;
                 ZoneController zone = zoneObject.AddComponent<ZoneController>();
-                GameObject zoneVisual = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                zoneVisual.name = "Safe Zone Visual";
-                zoneVisual.transform.SetParent(zoneObject.transform, false);
-                zoneVisual.transform.localPosition = new Vector3(0f, 0.025f, 0f);
-                zoneVisual.transform.localScale = new Vector3(1f, 0.025f, 1f);
-                zoneVisual.GetComponent<Collider>().enabled = false;
-                zoneVisual.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.12f, 0.55f, 0.95f));
-                ConfigureZone(zone, zoneVisual.transform);
+                Transform zoneVisual = CreateZoneRing(zoneObject.transform);
+                ConfigureZone(zone, zoneVisual);
 
                 ArenaSpawnManager spawnManager = new GameObject("Arena Spawn Manager").AddComponent<ArenaSpawnManager>();
                 SetArrayReferences(spawnManager, "spawnPoints", spawns);
@@ -267,6 +261,41 @@ namespace RevoBattle.Editor
             SetReference(bridge, "orbitCamera", orbit);
             SetReference(bridge, "weapon", weapon);
             return bridge;
+        }
+
+        private static Transform CreateZoneRing(Transform parent)
+        {
+            GameObject ring = new GameObject("Safe Zone Boundary", typeof(MeshFilter), typeof(MeshRenderer));
+            ring.transform.SetParent(parent, false);
+            ring.transform.localPosition = new Vector3(0f, 0.08f, 0f);
+            ring.transform.localScale = new Vector3(1f, 1f, 1f);
+            const int segments = 96;
+            const float outer = 0.5f;
+            const float inner = 0.49f;
+            Vector3[] vertices = new Vector3[segments * 2];
+            int[] triangles = new int[segments * 6];
+            for (int i = 0; i < segments; i++)
+            {
+                float angle = i * Mathf.PI * 2f / segments;
+                float x = Mathf.Cos(angle), z = Mathf.Sin(angle);
+                vertices[i * 2] = new Vector3(x * outer, 0f, z * outer);
+                vertices[i * 2 + 1] = new Vector3(x * inner, 0f, z * inner);
+                int next = (i + 1) % segments;
+                int index = i * 6;
+                triangles[index] = i * 2;
+                triangles[index + 1] = next * 2;
+                triangles[index + 2] = i * 2 + 1;
+                triangles[index + 3] = i * 2 + 1;
+                triangles[index + 4] = next * 2;
+                triangles[index + 5] = next * 2 + 1;
+            }
+            Mesh mesh = new Mesh { name = "Safe Zone Ring Mesh" };
+            mesh.vertices = vertices;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            ring.GetComponent<MeshFilter>().sharedMesh = mesh;
+            ring.GetComponent<MeshRenderer>().sharedMaterial = MakeMaterial(new Color(0.12f, 0.65f, 1f));
+            return ring.transform;
         }
 
         private static void ConfigureZone(ZoneController zone, Transform visual)
