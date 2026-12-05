@@ -244,5 +244,8 @@ jobs:
           if "catalog.characters = definitions" not in generator_source:
               raise SystemExit("Generated character definitions are not assembled into the catalog")
           
+          if "EnsureArenaDefinitions" not in generator_source or "Assets/REVO/Content/Arenas/" not in generator_source or "playableDiameter = 100f" not in generator_source:
+              raise SystemExit("Six bilingual arena definition assets are not generated")
+          
           print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas and live HUD and touch controls, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
           PY
