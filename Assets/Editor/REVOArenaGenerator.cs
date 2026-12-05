@@ -105,6 +105,7 @@ namespace RevoBattle.Editor
                 EditorSceneManager.SaveScene(scene, scenePath);
             }
 
+            GenerateMainMenu();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             if (showDialog)
@@ -503,6 +504,70 @@ namespace RevoBattle.Editor
             Text caption = HudText(obj.transform, label + " Label", new Vector2(0.5f, 0.5f), Vector2.zero, size, 20);
             caption.text = label;
             AddLocalizedLabel(caption, label, ArabicActionLabel(label));
+            return obj.GetComponent<Button>();
+        }
+
+        private static void GenerateMainMenu()
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            scene.name = "REVO_MainMenu";
+            new GameObject("Game Settings").AddComponent<RevoBattle.Core.GameSettings>();
+            new GameObject("Localization Service").AddComponent<RevoBattle.UI.LocalizationService>();
+            GameObject canvasObject = new GameObject("REVO Main Menu Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvasObject.AddComponent<RevoBattle.Player.SafeAreaFitter>();
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            RevoBattle.UI.MainMenuController controller = canvasObject.AddComponent<RevoBattle.UI.MainMenuController>();
+            Text title = HudText(canvasObject.transform, "Game Title", new Vector2(0.5f, 1f), new Vector2(0f, -130f), new Vector2(800f, 110f), 64);
+            title.text = "REVO BATTLE";
+            Text subtitle = HudText(canvasObject.transform, "Game Subtitle", new Vector2(0.5f, 1f), new Vector2(0f, -220f), new Vector2(720f, 48f), 22);
+            subtitle.text = "COMPACT BATTLE ROYALE";
+            Text status = HudText(canvasObject.transform, "Menu Status", new Vector2(0.5f, 0f), new Vector2(0f, 36f), new Vector2(1000f, 58f), 18);
+            status.text = "Choose Practice to enter the prototype arena.";
+            SetReference(controller, "statusLabel", status);
+
+            Button practice = MenuButton(canvasObject.transform, "Practice", "PRACTICE", "تدريب", new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), new Vector2(420f, 72f));
+            Button online = MenuButton(canvasObject.transform, "Online", "ONLINE MULTIPLAYER", "اللعب الجماعي", new Vector2(0.5f, 0.5f), new Vector2(0f, 32f), new Vector2(420f, 72f));
+            Button language = MenuButton(canvasObject.transform, "Language", "EN / AR", "اللغة", new Vector2(0.5f, 0.5f), new Vector2(0f, -56f), new Vector2(200f, 62f));
+            Button quit = MenuButton(canvasObject.transform, "Quit", "QUIT", "خروج", new Vector2(0.5f, 0.5f), new Vector2(0f, -138f), new Vector2(200f, 62f));
+            Button low = MenuButton(canvasObject.transform, "Graphics Low", "LOW", "منخفض", new Vector2(0.5f, 0.5f), new Vector2(-250f, -245f), new Vector2(150f, 56f));
+            Button medium = MenuButton(canvasObject.transform, "Graphics Medium", "MEDIUM", "متوسط", new Vector2(0.5f, 0.5f), new Vector2(0f, -245f), new Vector2(150f, 56f));
+            Button high = MenuButton(canvasObject.transform, "Graphics High", "HIGH", "مرتفع", new Vector2(0.5f, 0.5f), new Vector2(250f, -245f), new Vector2(150f, 56f));
+
+            UnityEventTools.AddPersistentListener(practice.onClick, controller.StartPractice);
+            UnityEventTools.AddPersistentListener(online.onClick, controller.ShowOnlineUnavailable);
+            UnityEventTools.AddPersistentListener(language.onClick, controller.ToggleLanguage);
+            UnityEventTools.AddPersistentListener(quit.onClick, controller.QuitGame);
+            UnityEventTools.AddPersistentListener(low.onClick, controller.SetGraphicsLow);
+            UnityEventTools.AddPersistentListener(medium.onClick, controller.SetGraphicsMedium);
+            UnityEventTools.AddPersistentListener(high.onClick, controller.SetGraphicsHigh);
+
+            if (!EventSystem.current)
+                new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+
+            EditorSceneManager.SaveScene(scene, "Assets/Scenes/REVO_MainMenu.unity");
+        }
+
+        private static Button MenuButton(Transform parent, string name, string english, string arabic,
+            Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            GameObject obj = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            obj.transform.SetParent(parent, false);
+            RectTransform rect = obj.GetComponent<RectTransform>();
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
+            rect.pivot = anchor;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            obj.GetComponent<Image>().color = new Color(0.1f, 0.19f, 0.28f, 0.92f);
+            Text caption = HudText(obj.transform, name + " Label", new Vector2(0.5f, 0.5f), Vector2.zero, size, 20);
+            caption.text = english;
+            AddLocalizedLabel(caption, english, arabic);
             return obj.GetComponent<Button>();
         }
 
