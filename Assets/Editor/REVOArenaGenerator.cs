@@ -6,6 +6,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace RevoBattle.Editor
 {
@@ -96,8 +97,8 @@ namespace RevoBattle.Editor
                 SetArrayReferences(spawnManager, "spawnPoints", spawns);
 
                 GameObject player = CreatePlayer(spawns[0].position, rifle, roster, flow);
-                SetupMainCamera(player.transform);
-                CreateHud(flow, roster, player.GetComponent<Health>(), player.GetComponent<RevoBattle.Combat.WeaponController>(), zone);
+                RevoBattle.UI.MobileInputBridge mobileInput = SetupMainCamera(player.transform);
+                CreateHud(flow, roster, player.GetComponent<Health>(), player.GetComponent<RevoBattle.Combat.WeaponController>(), zone, mobileInput);
 
                 string scenePath = "Assets/Scenes/" + Names[i] + ".unity";
                 EditorSceneManager.SaveScene(scene, scenePath);
@@ -251,15 +252,21 @@ namespace RevoBattle.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void SetupMainCamera(Transform player)
+        private static RevoBattle.UI.MobileInputBridge SetupMainCamera(Transform player)
         {
             Camera camera = Camera.main;
-            if (!camera) return;
+            if (!camera) return null;
             RevoBattle.Player.OrbitCamera orbit = camera.gameObject.AddComponent<RevoBattle.Player.OrbitCamera>();
             SetReference(orbit, "target", player);
             RevoBattle.Player.PlayerMotor motor = player.GetComponent<RevoBattle.Player.PlayerMotor>();
             SetReference(motor, "cameraBasis", camera.transform);
-            SetReference(player.GetComponent<RevoBattle.Combat.WeaponController>(), "aimCamera", camera);
+            RevoBattle.Combat.WeaponController weapon = player.GetComponent<RevoBattle.Combat.WeaponController>();
+            SetReference(weapon, "aimCamera", camera);
+            RevoBattle.UI.MobileInputBridge bridge = player.gameObject.AddComponent<RevoBattle.UI.MobileInputBridge>();
+            SetReference(bridge, "motor", motor);
+            SetReference(bridge, "orbitCamera", orbit);
+            SetReference(bridge, "weapon", weapon);
+            return bridge;
         }
 
         private static void ConfigureZone(ZoneController zone, Transform visual)
@@ -282,11 +289,12 @@ namespace RevoBattle.Editor
         }
 
         private static void CreateHud(MatchFlowController flow, MatchRoster roster,
-            RevoBattle.Combat.Health health, RevoBattle.Combat.WeaponController weapon, ZoneController zone)
+            RevoBattle.Combat.Health health, RevoBattle.Combat.WeaponController weapon, ZoneController zone, RevoBattle.UI.MobileInputBridge mobileInput)
         {
             GameObject canvasObject = new GameObject("REVO Match HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             Canvas canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvasObject.AddComponent<RevoBattle.Player.SafeAreaFitter>();
             CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -313,6 +321,77 @@ namespace RevoBattle.Editor
             so.FindProperty("ammoLabel").objectReferenceValue = ammoText;
             so.FindProperty("zoneLabel").objectReferenceValue = zoneText;
             so.ApplyModifiedPropertiesWithoutUndo();
+            CreateMobileControls(canvasObject.transform, mobileInput);
+        }
+
+        private static void CreateMobileControls(Transform canvas, RevoBattle.UI.MobileInputBridge input)
+        {
+            if (!EventSystem.current)
+                new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+
+            GameObject look = new GameObject("Touch Look Area", typeof(RectTransform), typeof(Image), typeof(RevoBattle.UI.TouchLookArea));
+            look.transform.SetParent(canvas, false);
+            RectTransform lookRect = look.GetComponent<RectTransform>();
+            lookRect.anchorMin = new Vector2(0.42f, 0.12f);
+            lookRect.anchorMax = new Vector2(1f, 0.88f);
+            lookRect.offsetMin = Vector2.zero;
+            lookRect.offsetMax = Vector2.zero;
+            Image lookImage = look.GetComponent<Image>();
+            lookImage.color = new Color(1f, 1f, 1f, 0.015f);
+            lookImage.raycastTarget = true;
+            SetReference(look.GetComponent<RevoBattle.UI.TouchLookArea>(), "input", input);
+
+            GameObject joystick = new GameObject("Movement Joystick", typeof(RectTransform), typeof(Image), typeof(RevoBattle.UI.TouchJoystick));
+            joystick.transform.SetParent(canvas, false);
+            RectTransform joystickRect = joystick.GetComponent<RectTransform>();
+            joystickRect.anchorMin = Vector2.zero;
+            joystickRect.anchorMax = Vector2.zero;
+            joystickRect.pivot = new Vector2(0.5f, 0.5f);
+            joystickRect.anchoredPosition = new Vector2(150f, 160f);
+            joystickRect.sizeDelta = new Vector2(220f, 220f);
+            joystick.GetComponent<Image>().color = new Color(0.12f, 0.16f, 0.2f, 0.48f);
+            GameObject handle = new GameObject("Joystick Handle", typeof(RectTransform), typeof(Image));
+            handle.transform.SetParent(joystick.transform, false);
+            RectTransform handleRect = handle.GetComponent<RectTransform>();
+            handleRect.anchorMin = new Vector2(0.5f, 0.5f);
+            handleRect.anchorMax = new Vector2(0.5f, 0.5f);
+            handleRect.pivot = new Vector2(0.5f, 0.5f);
+            handleRect.sizeDelta = new Vector2(88f, 88f);
+            handle.GetComponent<Image>().color = new Color(0.75f, 0.82f, 0.9f, 0.8f);
+            RevoBattle.UI.TouchJoystick stick = joystick.GetComponent<RevoBattle.UI.TouchJoystick>();
+            SetReference(stick, "background", joystickRect);
+            SetReference(stick, "handle", handleRect);
+            SetReference(stick, "input", input);
+
+            CreateActionButton(canvas, input, "FIRE", RevoBattle.UI.MobileAction.Fire, new Vector2(1f, 0f), new Vector2(-150f, 175f), new Vector2(145f, 145f));
+            CreateActionButton(canvas, input, "JUMP", RevoBattle.UI.MobileAction.Jump, new Vector2(1f, 0f), new Vector2(-315f, 285f), new Vector2(104f, 88f));
+            CreateActionButton(canvas, input, "RELOAD", RevoBattle.UI.MobileAction.Reload, new Vector2(1f, 0f), new Vector2(-315f, 175f), new Vector2(104f, 88f));
+            CreateActionButton(canvas, input, "AIM", RevoBattle.UI.MobileAction.Aim, new Vector2(1f, 0f), new Vector2(-150f, 340f), new Vector2(104f, 88f));
+            CreateActionButton(canvas, input, "SPRINT", RevoBattle.UI.MobileAction.Sprint, new Vector2(1f, 0f), new Vector2(-470f, 175f), new Vector2(104f, 88f));
+            CreateActionButton(canvas, input, "CROUCH", RevoBattle.UI.MobileAction.Crouch, new Vector2(1f, 0f), new Vector2(-470f, 285f), new Vector2(104f, 88f));
+        }
+
+        private static void CreateActionButton(Transform parent, RevoBattle.UI.MobileInputBridge input, string label,
+            RevoBattle.UI.MobileAction action, Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            GameObject button = new GameObject(label + " Button", typeof(RectTransform), typeof(Image), typeof(RevoBattle.UI.MobileActionButton));
+            button.transform.SetParent(parent, false);
+            RectTransform rect = button.GetComponent<RectTransform>();
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            button.GetComponent<Image>().color = action == RevoBattle.UI.MobileAction.Fire
+                ? new Color(0.72f, 0.18f, 0.12f, 0.78f)
+                : new Color(0.1f, 0.17f, 0.24f, 0.72f);
+            RevoBattle.UI.MobileActionButton handler = button.GetComponent<RevoBattle.UI.MobileActionButton>();
+            SerializedObject so = new SerializedObject(handler);
+            so.FindProperty("input").objectReferenceValue = input;
+            so.FindProperty("action").enumValueIndex = (int)action;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Text caption = HudText(button.transform, label + " Label", new Vector2(0.5f, 0.5f), Vector2.zero, size, action == RevoBattle.UI.MobileAction.Fire ? 23 : 16);
+            caption.text = label;
         }
 
         private static Text HudText(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, int fontSize)
