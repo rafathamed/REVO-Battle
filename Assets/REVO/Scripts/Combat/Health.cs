@@ -8,6 +8,7 @@ namespace RevoBattle.Combat
         [SerializeField, Min(1)] private float maxHealth = 100f;
         private float current;
         public float Current => current;
+        public float MaxHealth => maxHealth;
         public bool IsAlive => current > 0f;
         public event Action<float, float> Changed;
         public event Action Died;
