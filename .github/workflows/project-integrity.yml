@@ -146,5 +146,20 @@ jobs:
               if token not in zone_controller:
                   raise SystemExit(f"Safe-zone progression validation is missing: {token}")
 
-          print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
+          final_duel_settings = match_settings
+          if "finalDuelSeconds = Mathf.Max(15f, finalDuelSeconds)" not in final_duel_settings:
+              raise SystemExit("Final duel timeout is not validated")
+          if "survivors > 1 ? \"Final duel time expired — draw\"" not in match_flow_source:
+              raise SystemExit("Final duel timeout does not resolve a multi-survivor draw")
+          if "magazineAmmo[equipped] = Mathf.Clamp(ammo, 0, equipped.magazineSize)" not in weapon:
+              raise SystemExit("Weapon switching must preserve the previous magazine ammo")
+          hud = root / "Assets/REVO/Scripts/UI/MatchHudPresenter.cs"
+          if not hud.exists():
+              raise SystemExit("Live match HUD presenter is missing")
+          hud_source = hud.read_text(encoding="utf-8")
+          for token in ("matchFlow.StateChanged", "localHealth.Changed", "localWeapon.AmmoChanged", "FormatTime", "CurrentRadius", "LocalizationService.Instance"):
+              if token not in hud_source:
+                  raise SystemExit(f"HUD binding is missing: {token}")
+
+          print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas and live HUD, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
           PY
