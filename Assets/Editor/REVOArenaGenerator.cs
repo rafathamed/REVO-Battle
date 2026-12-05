@@ -36,6 +36,7 @@ namespace RevoBattle.Editor
             Directory.CreateDirectory("Assets/REVO/Content/Weapons");
             MatchSettings settings = EnsureMatchSettings();
             WeaponDefinition rifle = EnsureStarterWeapon();
+            WeaponDefinition[] weaponCatalog = EnsureWeaponCatalog(rifle);
 
             for (int i = 0; i < Names.Length; i++)
             {
@@ -66,13 +67,14 @@ namespace RevoBattle.Editor
                     point.transform.SetParent(spawnRoot.transform);
                     point.transform.position = new Vector3(Mathf.Cos(angle) * 34f, 1f, Mathf.Sin(angle) * 34f);
                     spawns[p] = point.transform;
-                    CreateWeaponPickup(point.transform.position + new Vector3(2.5f, 0.7f, 0f), rifle, accentMaterial, "Spawn Weapon " + (p + 1));
+                    CreateWeaponPickup(point.transform.position + new Vector3(2.5f, 0.7f, 0f), weaponCatalog[p % weaponCatalog.Length], accentMaterial, "Spawn Weapon " + (p + 1));
                 }
 
                 for (int loot = 0; loot < 14; loot++)
                 {
                     Vector3 lootPosition = new Vector3(Random.Range(-29f, 29f), 0.55f, Random.Range(-29f, 29f));
-                    CreateAmmoPickup(lootPosition, Random.value < 0.7f ? "ammo_rifle" : "ammo_shell", Random.Range(20, 46), accentMaterial, "Arena Loot " + (loot + 1));
+                    string[] ammoTypes = { "ammo_rifle", "ammo_pistol", "ammo_smg", "ammo_shell", "ammo_sniper" };
+                    CreateAmmoPickup(lootPosition, ammoTypes[Random.Range(0, ammoTypes.Length)], Random.Range(12, 46), accentMaterial, "Arena Loot " + (loot + 1));
                 }
 
                 MatchRoster roster = new GameObject("Match Roster").AddComponent<MatchRoster>();
@@ -141,6 +143,42 @@ namespace RevoBattle.Editor
             asset.reloadSeconds = 1.9f;
             asset.spreadDegrees = 1.1f;
             asset.automatic = true;
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+
+        private static WeaponDefinition[] EnsureWeaponCatalog(WeaponDefinition rifle)
+        {
+            return new[]
+            {
+                rifle,
+                EnsureWeapon("REVO_Pistol", "revo_pistol", "REVO Pistol", RevoBattle.Combat.WeaponClass.Pistol, "ammo_pistol", 30f, 48f, 3.2f, 15, 1.35f, 1.5f, 1),
+                EnsureWeapon("REVO_SMG", "revo_smg", "REVO SMG", RevoBattle.Combat.WeaponClass.SMG, "ammo_smg", 18f, 75f, 11f, 32, 1.65f, 2.1f, 1),
+                EnsureWeapon("REVO_Shotgun", "revo_shotgun", "REVO Shotgun", RevoBattle.Combat.WeaponClass.Shotgun, "ammo_shell", 9f, 32f, 1.1f, 8, 2.5f, 5.2f, 8),
+                EnsureWeapon("REVO_Sniper", "revo_sniper", "REVO Sniper", RevoBattle.Combat.WeaponClass.Sniper, "ammo_sniper", 86f, 180f, 0.75f, 5, 2.8f, 0.15f, 1)
+            };
+        }
+
+        private static WeaponDefinition EnsureWeapon(string fileName, string id, string displayName,
+            RevoBattle.Combat.WeaponClass weaponClass, string ammoType, float damage, float range,
+            float rate, int magazine, float reload, float spread, int pellets)
+        {
+            string path = "Assets/REVO/Content/Weapons/" + fileName + ".asset";
+            WeaponDefinition asset = AssetDatabase.LoadAssetAtPath<WeaponDefinition>(path);
+            if (asset) return asset;
+            asset = ScriptableObject.CreateInstance<WeaponDefinition>();
+            asset.weaponId = id;
+            asset.displayName = displayName;
+            asset.weaponClass = weaponClass;
+            asset.ammoType = ammoType;
+            asset.damage = damage;
+            asset.range = range;
+            asset.roundsPerSecond = rate;
+            asset.magazineSize = magazine;
+            asset.reloadSeconds = reload;
+            asset.spreadDegrees = spread;
+            asset.pelletCount = pellets;
+            asset.automatic = weaponClass != RevoBattle.Combat.WeaponClass.Sniper && weaponClass != RevoBattle.Combat.WeaponClass.Shotgun;
             AssetDatabase.CreateAsset(asset, path);
             return asset;
         }
@@ -239,10 +277,15 @@ namespace RevoBattle.Editor
         {
             SerializedObject so = new SerializedObject(inventory);
             SerializedProperty entries = so.FindProperty("entries");
-            entries.arraySize = 1;
-            SerializedProperty entry = entries.GetArrayElementAtIndex(0);
-            entry.FindPropertyRelative("itemId").stringValue = "ammo_rifle";
-            entry.FindPropertyRelative("amount").intValue = 120;
+            string[] ammoTypes = { "ammo_rifle", "ammo_pistol", "ammo_smg", "ammo_shell", "ammo_sniper" };
+            int[] amounts = { 120, 45, 96, 24, 15 };
+            entries.arraySize = ammoTypes.Length;
+            for (int i = 0; i < ammoTypes.Length; i++)
+            {
+                SerializedProperty entry = entries.GetArrayElementAtIndex(i);
+                entry.FindPropertyRelative("itemId").stringValue = ammoTypes[i];
+                entry.FindPropertyRelative("amount").intValue = amounts[i];
+            }
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
