@@ -189,6 +189,7 @@ namespace RevoBattle.Editor
 
         private static RevoBattle.Player.CharacterCatalog EnsureCharacterCatalog()
         {
+            Directory.CreateDirectory("Assets/REVO/Content/Characters");
             const string catalogPath = "Assets/REVO/Content/CharacterCatalog.asset";
             RevoBattle.Player.CharacterCatalog catalog = AssetDatabase.LoadAssetAtPath<RevoBattle.Player.CharacterCatalog>(catalogPath);
             if (!catalog)
