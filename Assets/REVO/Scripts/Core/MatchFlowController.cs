@@ -38,8 +38,10 @@ namespace RevoBattle.Core
         public void ReportAlivePlayers(int alive)
         {
             if (state != MatchState.InProgress && state != MatchState.FinalDuel) return;
-            if (alive <= 1)
-                Finish(alive == 1 ? "Last player standing" : "No survivors");
+            if (alive <= 0)
+                Finish("No survivors");
+            else if (alive == 1 && roster != null && roster.PlayerCount >= 2)
+                Finish("Last player standing");
         }
 
         private IEnumerator RunMatch()
