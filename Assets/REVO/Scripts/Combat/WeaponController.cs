@@ -88,46 +88,53 @@ namespace RevoBattle.Combat
             if (!cam) return;
 
             float spread = Mathf.Clamp(equipped.spreadDegrees, 0f, 8f);
-            Vector3 localDirection = new Vector3(
-                UnityEngine.Random.Range(-spread, spread),
-                UnityEngine.Random.Range(-spread, spread), 1f).normalized;
-            Vector3 direction = cam.transform.TransformDirection(localDirection);
+            int pellets = Mathf.Clamp(equipped.pelletCount, 1, 16);
             Vector3 rayOrigin = cam.transform.position;
             float maxRange = Mathf.Max(1f, equipped.range);
+            Vector3 lastImpact = rayOrigin + cam.transform.forward * maxRange;
 
-            int hitCount = Physics.RaycastNonAlloc(rayOrigin, direction, hitBuffer,
-                maxRange, hitMask, QueryTriggerInteraction.Ignore);
-            int nearestIndex = -1;
-            float nearestDistance = maxRange;
-
-            for (int i = 0; i < hitCount; i++)
+            for (int pellet = 0; pellet < pellets; pellet++)
             {
-                Collider candidate = hitBuffer[i].collider;
-                if (!candidate) continue;
+                Vector3 localDirection = new Vector3(
+                    UnityEngine.Random.Range(-spread, spread),
+                    UnityEngine.Random.Range(-spread, spread), 1f).normalized;
+                Vector3 direction = cam.transform.TransformDirection(localDirection);
+                int hitCount = Physics.RaycastNonAlloc(rayOrigin, direction, hitBuffer,
+                    maxRange, hitMask, QueryTriggerInteraction.Ignore);
+                int nearestIndex = -1;
+                float nearestDistance = maxRange;
 
-                Health hitHealth = candidate.GetComponentInParent<Health>();
-                if ((ownerHealth && hitHealth == ownerHealth) ||
-                    candidate.transform == transform ||
-                    candidate.transform.IsChildOf(transform))
-                    continue;
-
-                if (hitBuffer[i].distance < nearestDistance)
+                for (int i = 0; i < hitCount; i++)
                 {
-                    nearestDistance = hitBuffer[i].distance;
-                    nearestIndex = i;
+                    Collider candidate = hitBuffer[i].collider;
+                    if (!candidate) continue;
+
+                    Health hitHealth = candidate.GetComponentInParent<Health>();
+                    if ((ownerHealth && hitHealth == ownerHealth) ||
+                        candidate.transform == transform ||
+                        candidate.transform.IsChildOf(transform))
+                        continue;
+
+                    if (hitBuffer[i].distance < nearestDistance)
+                    {
+                        nearestDistance = hitBuffer[i].distance;
+                        nearestIndex = i;
+                    }
+                }
+
+                if (nearestIndex >= 0)
+                {
+                    RaycastHit hit = hitBuffer[nearestIndex];
+                    ArmorAwareDamage.Apply(hit.collider.gameObject, Mathf.Max(0f, equipped.damage));
+                    lastImpact = hit.point;
+                }
+                else
+                {
+                    lastImpact = rayOrigin + direction * maxRange;
                 }
             }
 
-            if (nearestIndex >= 0)
-            {
-                RaycastHit hit = hitBuffer[nearestIndex];
-                ArmorAwareDamage.Apply(hit.collider.gameObject, Mathf.Max(0f, equipped.damage));
-                ShotFired?.Invoke(hit.point);
-            }
-            else
-            {
-                ShotFired?.Invoke(rayOrigin + direction * maxRange);
-            }
+            ShotFired?.Invoke(lastImpact);
         }
 
         public void Reload()
