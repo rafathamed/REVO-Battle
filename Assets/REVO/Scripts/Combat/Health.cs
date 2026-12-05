@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using RevoBattle.Audio;
 
 namespace RevoBattle.Combat
 {
@@ -17,8 +18,13 @@ namespace RevoBattle.Combat
         {
             if (!IsAlive || amount <= 0f) return;
             current = Mathf.Max(0f, current - amount);
+            AudioManager.Instance?.PlayHit(transform.position);
             Changed?.Invoke(current, maxHealth);
-            if (current <= 0f) Died?.Invoke();
+            if (current <= 0f)
+            {
+                AudioManager.Instance?.PlayElimination(transform.position);
+                Died?.Invoke();
+            }
         }
         public void Heal(float amount)
         {
