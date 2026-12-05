@@ -14,13 +14,19 @@
 - [x] Arabic/English language state and persistent graphics/sensitivity/volume settings
 - [x] Character definition/catalog schema with validation for a 10+10 roster
 - [x] Network and voice adapter boundaries plus room-code utility
-- [x] Editor command to generate six compact arena blockout scenes
+- [x] Editor generator for six differentiated compact greybox arenas, spawn points, basic cover/buildings, zone visuals, ammo pickups and starter weapon pickups
+- [x] Generated local player prototype with orbit camera, health, inventory, weapon, elimination and mobile input bridge
+- [x] Generated live match HUD for state, timer, alive count, health, ammo and zone radius
+- [x] Generated mobile touch controls for movement, look, fire, reload, jump, sprint, crouch and aim
+- [x] Lobby UI coordinator for private room codes, join/leave, microphone permission, speaker and per-player mute (SDK adapter still required)
+- [x] Final duel timeout and safe draw resolution
+- [x] Preserve per-weapon magazine ammo when switching weapons
 - [x] Arena design briefs and production checklist
 
 ## Required before a playable online alpha
 - [ ] Open and compile in the selected Unity 6 LTS editor; resolve package/API warnings.
 - [ ] Verify the exact Unity editor and URP/Input System package versions against the installed editor.
-- [ ] Build actual player prefab, camera rig, complete touch HUD, menus, lobby and results screens.
+- [ ] Replace generated greybox player/camera/HUD/touch controls with production prefabs, final menus, lobby and results screens; visually test all screen ratios and safe areas.
 - [ ] Implement and test Photon Fusion room lifecycle, authority, replication, reconnect and host-loss behavior.
 - [ ] Implement Photon Voice permissions, room voice, per-player mute and audio routing.
 - [ ] Make damage, loot, zone, inventory and match state server-authoritative and cheat-resistant.
