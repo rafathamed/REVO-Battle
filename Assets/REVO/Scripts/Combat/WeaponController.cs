@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using RevoBattle.Items;
 using RevoBattle.Audio;
@@ -16,6 +17,7 @@ namespace RevoBattle.Combat
         [SerializeField] private LayerMask hitMask = ~0;
         [SerializeField] private Inventory inventory;
         private readonly RaycastHit[] hitBuffer = new RaycastHit[HitBufferSize];
+        private readonly Dictionary<WeaponDefinition, int> magazineAmmo = new Dictionary<WeaponDefinition, int>();
         private Health ownerHealth;
         private int ammo;
         private float nextShot;
@@ -48,7 +50,17 @@ namespace RevoBattle.Combat
         {
             CancelReload();
             equipped = definition;
-            ammo = equipped ? Mathf.Clamp(equipped.magazineSize, 0, 1000) : 0;
+            if (equipped)
+            {
+                ammo = magazineAmmo.TryGetValue(equipped, out int storedAmmo)
+                    ? Mathf.Clamp(storedAmmo, 0, equipped.magazineSize)
+                    : Mathf.Clamp(equipped.magazineSize, 0, 1000);
+            }
+            else
+            {
+                ammo = 0;
+            }
+
             nextShot = 0f;
             RaiseAmmoChanged();
         }
@@ -161,6 +173,10 @@ namespace RevoBattle.Combat
             ReloadCompleted?.Invoke();
         }
 
-        private void RaiseAmmoChanged() => AmmoChanged?.Invoke(ammo, ReserveAmmo);
+        private void RaiseAmmoChanged()
+        {
+            if (equipped) magazineAmmo[equipped] = Mathf.Clamp(ammo, 0, equipped.magazineSize);
+            AmmoChanged?.Invoke(ammo, ReserveAmmo);
+        }
     }
 }
