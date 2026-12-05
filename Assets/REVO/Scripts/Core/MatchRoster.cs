@@ -19,11 +19,14 @@ namespace RevoBattle.Core
         [SerializeField] private List<MatchPlayer> players = new List<MatchPlayer>();
 
         public IReadOnlyList<MatchPlayer> Players => players;
+        public int PlayerCount => players != null ? players.Count : 0;
+        public bool HasPlayers => PlayerCount > 0;
         public int AliveCount
         {
             get
             {
                 int count = 0;
+                if (players == null) return 0;
                 foreach (MatchPlayer player in players)
                     if (player != null && player.isAlive) count++;
                 return count;
@@ -34,7 +37,23 @@ namespace RevoBattle.Core
         {
             capacity = Mathf.Clamp(capacity, 2, 10);
             if (players == null) players = new List<MatchPlayer>();
-            players.RemoveAll(player => player == null || string.IsNullOrWhiteSpace(player.playerId));
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            players.RemoveAll(player =>
+                player == null ||
+                string.IsNullOrWhiteSpace(player.playerId) ||
+                !seen.Add(player.playerId.Trim()));
+            foreach (MatchPlayer player in players)
+            {
+                player.playerId = player.playerId.Trim();
+                player.displayName = string.IsNullOrWhiteSpace(player.displayName)
+                    ? "Player" : player.displayName.Trim();
+                player.eliminations = Mathf.Max(0, player.eliminations);
+            }
+        }
+
+        private void OnValidate()
+        {
+            capacity = Mathf.Clamp(capacity, 2, 10);
         }
 
         public bool AddPlayer(string id, string name)
@@ -43,7 +62,7 @@ namespace RevoBattle.Core
             id = id?.Trim();
             name = name?.Trim();
 
-            if (string.IsNullOrEmpty(id) || players.Count >= Mathf.Clamp(capacity, 2, 10))
+            if (string.IsNullOrEmpty(id) || players.Count >= capacity)
                 return false;
 
             if (players.Exists(player => player != null &&
