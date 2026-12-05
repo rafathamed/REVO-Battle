@@ -65,6 +65,13 @@ namespace RevoBattle.Editor
                     point.transform.SetParent(spawnRoot.transform);
                     point.transform.position = new Vector3(Mathf.Cos(angle) * 34f, 1f, Mathf.Sin(angle) * 34f);
                     spawns[p] = point.transform;
+                    CreateWeaponPickup(point.transform.position + new Vector3(2.5f, 0.7f, 0f), rifle, accentMaterial, "Spawn Weapon " + (p + 1));
+                }
+
+                for (int loot = 0; loot < 14; loot++)
+                {
+                    Vector3 lootPosition = new Vector3(Random.Range(-29f, 29f), 0.55f, Random.Range(-29f, 29f));
+                    CreateAmmoPickup(lootPosition, Random.value < 0.7f ? "ammo_rifle" : "ammo_shell", Random.Range(20, 46), accentMaterial, "Arena Loot " + (loot + 1));
                 }
 
                 MatchRoster roster = new GameObject("Match Roster").AddComponent<MatchRoster>();
@@ -188,6 +195,49 @@ namespace RevoBattle.Editor
             Object.DestroyImmediate(visual.GetComponent<Collider>());
             visual.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.16f, 0.48f, 0.82f));
             return player;
+        }
+
+        private static void CreateWeaponPickup(Vector3 position, WeaponDefinition weapon, Material material, string name)
+        {
+            GameObject pickup = new GameObject(name, typeof(SphereCollider), typeof(Rigidbody));
+            pickup.transform.position = position;
+            pickup.GetComponent<SphereCollider>().radius = 1.1f;
+            RevoBattle.Items.WeaponPickup component = pickup.AddComponent<RevoBattle.Items.WeaponPickup>();
+            SetReference(component, "weapon", weapon);
+            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            visual.name = "Weapon Pickup Visual";
+            visual.transform.SetParent(pickup.transform, false);
+            visual.transform.localScale = new Vector3(0.9f, 0.18f, 0.22f);
+            visual.GetComponent<Renderer>().sharedMaterial = material;
+            Object.DestroyImmediate(visual.GetComponent<Collider>());
+        }
+
+        private static void CreateAmmoPickup(Vector3 position, string itemId, int amount, Material material, string name)
+        {
+            GameObject pickup = new GameObject(name, typeof(BoxCollider), typeof(Rigidbody));
+            pickup.transform.position = position;
+            BoxCollider trigger = pickup.GetComponent<BoxCollider>();
+            trigger.isTrigger = true;
+            trigger.size = new Vector3(1.1f, 1f, 1.1f);
+            Rigidbody body = pickup.GetComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
+            RevoBattle.Items.LootPickup loot = pickup.AddComponent<RevoBattle.Items.LootPickup>();
+            SetString(loot, "itemId", itemId);
+            SetInt(loot, "amount", amount);
+            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            visual.name = "Loot Visual";
+            visual.transform.SetParent(pickup.transform, false);
+            visual.transform.localScale = new Vector3(0.55f, 0.28f, 0.42f);
+            visual.GetComponent<Renderer>().sharedMaterial = material;
+            Object.DestroyImmediate(visual.GetComponent<Collider>());
+        }
+
+        private static void SetInt(Object target, string property, int value)
+        {
+            SerializedObject so = new SerializedObject(target);
+            SerializedProperty field = so.FindProperty(property);
+            if (field != null) { field.intValue = value; so.ApplyModifiedPropertiesWithoutUndo(); }
         }
 
         private static void SeedAmmo(RevoBattle.Items.Inventory inventory)
