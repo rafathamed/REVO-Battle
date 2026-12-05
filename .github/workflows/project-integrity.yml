@@ -236,5 +236,8 @@ jobs:
           if "ZoneDamageReceiver" not in generator_source or "SetReference(zoneDamage, \"zone\", zone)" not in generator_source:
               raise SystemExit("Generated player is not connected to safe-zone damage")
           
+          if "randomizeCenterOnStart" not in zone_controller or "UnityEngine.Random.Range(-centerRandomRange, centerRandomRange)" not in zone_controller:
+              raise SystemExit("Safe-zone center is not randomized per match")
+          
           print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas and live HUD and touch controls, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
           PY
