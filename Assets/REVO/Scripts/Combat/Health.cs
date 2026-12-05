@@ -6,14 +6,25 @@ namespace RevoBattle.Combat
 {
     public sealed class Health : MonoBehaviour
     {
-        [SerializeField, Min(1)] private float maxHealth = 100f;
+        [SerializeField, Min(1f)] private float maxHealth = 100f;
         private float current;
         public float Current => current;
         public float MaxHealth => maxHealth;
         public bool IsAlive => current > 0f;
         public event Action<float, float> Changed;
         public event Action Died;
-        private void Awake() { current = maxHealth; }
+
+        private void Awake()
+        {
+            maxHealth = Mathf.Max(1f, maxHealth);
+            current = maxHealth;
+        }
+
+        private void OnValidate()
+        {
+            maxHealth = Mathf.Max(1f, maxHealth);
+        }
+
         public void ApplyDamage(float amount)
         {
             if (!IsAlive || amount <= 0f) return;
@@ -26,6 +37,7 @@ namespace RevoBattle.Combat
                 Died?.Invoke();
             }
         }
+
         public void Heal(float amount)
         {
             if (!IsAlive || amount <= 0f) return;
