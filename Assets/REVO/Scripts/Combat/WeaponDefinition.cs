@@ -3,12 +3,15 @@ using UnityEngine;
 namespace RevoBattle.Combat
 {
     public enum WeaponClass { Pistol, SMG, AssaultRifle, Shotgun, Sniper, Melee, Grenade }
+
     [CreateAssetMenu(menuName = "REVO/Weapon Definition")]
     public sealed class WeaponDefinition : ScriptableObject
     {
         public string weaponId = "weapon_new";
         public string displayName = "New Weapon";
         public WeaponClass weaponClass;
+        [Tooltip("Inventory stack ID used for reserve ammunition.")]
+        public string ammoType = "ammo_rifle";
         [Min(0.1f)] public float damage = 25f;
         [Min(1f)] public float range = 120f;
         [Min(0.05f)] public float roundsPerSecond = 8f;
