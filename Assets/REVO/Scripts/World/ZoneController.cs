@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using RevoBattle.Audio;
 
 namespace RevoBattle.World
 {
@@ -24,10 +25,24 @@ namespace RevoBattle.World
             float t = Mathf.Clamp01(phaseTime / phase.duration);
             currentRadius = Mathf.Lerp(start, phase.targetRadius, t);
             UpdateVisual();
-            if (t >= 1f) { phaseIndex++; phaseTime = 0f; PhaseChanged?.Invoke(phaseIndex, currentRadius); }
+            if (t >= 1f)
+            {
+                phaseIndex++;
+                phaseTime = 0f;
+                PhaseChanged?.Invoke(phaseIndex, currentRadius);
+                AudioManager.Instance?.PlayZoneWarning(transform.position);
+            }
         }
-        public bool IsInside(Vector3 position) => Vector2.Distance(new Vector2(position.x, position.z), new Vector2(transform.position.x, transform.position.z)) <= currentRadius;
+
+        public bool IsInside(Vector3 position) =>
+            Vector2.Distance(new Vector2(position.x, position.z),
+                new Vector2(transform.position.x, transform.position.z)) <= currentRadius;
         public float DamagePerSecond => damagePerSecond;
-        private void UpdateVisual() { if (visual) visual.localScale = new Vector3(currentRadius * 2f, visual.localScale.y, currentRadius * 2f); }
+
+        private void UpdateVisual()
+        {
+            if (visual)
+                visual.localScale = new Vector3(currentRadius * 2f, visual.localScale.y, currentRadius * 2f);
+        }
     }
 }
