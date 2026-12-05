@@ -10,9 +10,9 @@ namespace RevoBattle.UI
         [SerializeField] private PlayerMotor motor;
         [SerializeField] private OrbitCamera orbitCamera;
         [SerializeField] private WeaponController weapon;
-        private Vector2 move, look;
+        private Vector2 move;
         public void SetMove(Vector2 value) { move = Vector2.ClampMagnitude(value, 1f); if (motor) motor.SetMove(move); }
-        public void AddLookDelta(Vector2 value) { look += value; if (orbitCamera) orbitCamera.SetLookDelta(value); }
+        public void AddLookDelta(Vector2 value) { if (orbitCamera) orbitCamera.SetLookDelta(value); }
         public void SetSprint(bool value) { if (motor) motor.SetSprint(value); }
         public void SetCrouch(bool value) { if (motor) motor.SetCrouch(value); }
         public void Jump() { if (motor) motor.QueueJump(); }
