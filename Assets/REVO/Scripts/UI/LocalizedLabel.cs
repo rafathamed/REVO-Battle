@@ -22,7 +22,7 @@ namespace RevoBattle.UI
             Refresh(LocalizationService.Instance ? LocalizationService.Instance.Language : GameLanguage.English);
         }
 
-        private void OnDisable()
+        private void Start()\n        {\n            Refresh(LocalizationService.Instance ? LocalizationService.Instance.Language : GameLanguage.English);\n        }\n\n        private void OnDisable()
         {
             if (LocalizationService.Instance)
                 LocalizationService.Instance.LanguageChanged -= Refresh;
