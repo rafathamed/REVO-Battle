@@ -1,6 +1,7 @@
 using UnityEngine;
 using RevoBattle.Player;
 using RevoBattle.Combat;
+using RevoBattle.Audio;
 
 namespace RevoBattle.UI
 {
@@ -18,5 +19,6 @@ namespace RevoBattle.UI
         public void Fire() { if (weapon) weapon.TryFire(); }
         public void Reload() { if (weapon) weapon.Reload(); }
         public void SetAim(bool value) { if (orbitCamera) orbitCamera.SetFirstPerson(value); }
+        public void PlayUiClick() { AudioManager.Instance?.PlayUiClick(); }
     }
 }
