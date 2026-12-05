@@ -8,7 +8,7 @@ namespace RevoBattle.Combat
         private bool usingItem;
         public void Use(Health target)
         {
-            if (!target || usingItem || !target.IsAlive || target.Current >= 100f) return;
+            if (!target || usingItem || !target.IsAlive || target.Current >= target.MaxHealth) return;
             StartCoroutine(UseRoutine(target));
         }
         private System.Collections.IEnumerator UseRoutine(Health target)
