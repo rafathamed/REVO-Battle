@@ -36,7 +36,9 @@
 - [ ] Replace prototype procedural SFX with licensed production recordings; add per-weapon identity, surface-dependent footsteps, environmental ambience and optional music; test audio mixing on devices.
 - [ ] Create 20 finished character models (10 male, 10 female), rigs, animations, portraits and cosmetics.
 - [ ] Replace greybox scenes with six finished compact maps and validate spawn/loot/zone fairness.
-- [ ] Add minimap, current/next zone visualization, safe-zone boundary and final-zone selection.
+- [x] Live minimap camera/render texture and safe-zone boundary/radius display
+- [x] Randomized safe-zone center offset per match
+- [ ] Add next-zone preview, final-zone center fairness validation and map-specific zone tuning.
 - [ ] Complete Arabic font embedding, glyph shaping and RTL layout; add full settings screens, accessibility and final UI review.
 - [ ] Profile on representative low/mid/high Android devices; optimize CPU, GPU, memory, draw calls and thermal behavior.
 - [ ] Configure Android signing and iOS Xcode build; test cross-platform sessions on real devices.
