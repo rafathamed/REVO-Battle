@@ -123,5 +123,20 @@ jobs:
               if token not in zone_controller:
                   raise SystemExit(f"Safe-zone phase validation is missing: {token}")
 
+          match_flow = (root / "Assets/REVO/Scripts/Core/MatchFlowController.cs").read_text(encoding="utf-8")
+          for token in ("roster.AliveCount", "MatchState.FinalDuel", "Last player standing", "StopAllCoroutines()"):
+              if token not in match_flow:
+                  raise SystemExit(f"Match flow completion behavior is missing: {token}")
+
+          match_settings = (root / "Assets/REVO/Scripts/Core/MatchSettings.cs").read_text(encoding="utf-8")
+          for token in ("MatchDuration.FiveMinutes", "MatchDuration.FifteenMinutes", "MatchDuration.ThirtyMinutes", "initialZoneRadius = Mathf.Max", "warmupSeconds = Mathf.Max"):
+              if token not in match_settings:
+                  raise SystemExit(f"Match settings validation is missing: {token}")
+
+          elimination = (root / "Assets/REVO/Scripts/Core/PlayerElimination.cs").read_text(encoding="utf-8")
+          for token in ("roster.Eliminate(playerId)", "matchFlow.ReportAlivePlayers(roster.AliveCount)", "eliminationReported"):
+              if token not in elimination:
+                  raise SystemExit(f"Player elimination is not connected to match flow: {token}")
+
           print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
           PY
