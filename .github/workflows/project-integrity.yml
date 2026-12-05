@@ -70,7 +70,7 @@ jobs:
           if not audio_script.exists():
               raise SystemExit("Procedural audio manager is missing")
           audio_source = audio_script.read_text(encoding="utf-8")
-          for token in ("PlayGunshot", "PlayFootstep", "PlayReload", "PlayExplosion", "PlayHit", "PlayZoneWarning", "PlayUiClick", "DontDestroyOnLoad", "SetSceneAmbience", "MakeAmbience", "pistolShot", "smgShot", "rifleShot", "shotgunShot", "sniperShot"):
+          for token in ("PlayGunshot", "PlayFootstep", "PlayReload", "PlayExplosion", "PlayHit", "PlayZoneWarning", "PlayUiClick", "PlayJump", "PlayLanding", "PlayElimination", "DontDestroyOnLoad", "SetSceneAmbience", "MakeAmbience", "pistolShot", "smgShot", "rifleShot", "shotgunShot", "sniperShot"):
               if token not in audio_source:
                   raise SystemExit(f"Audio system is missing required feature: {token}")
           for arena in ("Desert", "Forest", "Snow", "Quarry", "Harbor", "Relay"):
@@ -82,6 +82,9 @@ jobs:
               ("Assets/REVO/Scripts/Combat/GrenadeProjectile.cs", "PlayExplosion"),
               ("Assets/REVO/Scripts/World/ZoneController.cs", "PlayZoneWarning"),
               ("Assets/REVO/Scripts/Combat/ArmorAwareDamage.cs", "PlayHit"),
+              ("Assets/REVO/Scripts/Player/PlayerMotor.cs", "PlayJump"),
+              ("Assets/REVO/Scripts/Player/PlayerMotor.cs", "PlayLanding"),
+              ("Assets/REVO/Scripts/Combat/Health.cs", "PlayElimination"),
           ):
               if token not in (root / script_path).read_text(encoding="utf-8"):
                   raise SystemExit(f"Audio event is not connected: {script_path} -> {token}")
