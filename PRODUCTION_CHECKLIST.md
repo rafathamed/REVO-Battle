@@ -17,7 +17,8 @@
 - [x] Editor generator for six differentiated compact greybox arenas, spawn points, basic cover/buildings, zone visuals, ammo pickups and starter weapon pickups
 - [x] Generated local player prototype with orbit camera, health, inventory, weapon, elimination and mobile input bridge
 - [x] Generated live match HUD for state, timer, alive count, health, ammo and zone radius
-- [x] Generated mobile touch controls for movement, look, fire, reload, jump, sprint, crouch and aim
+- [x] Generated mobile touch controls for movement, look, continuous fire, reload, jump, sprint, crouch, prone and aim
+- [x] Generated Start Match button, EN/AR language toggle and one-player practice flow
 - [x] Lobby UI coordinator for private room codes, join/leave, microphone permission, speaker and per-player mute (SDK adapter still required)
 - [x] Final duel timeout and safe draw resolution
 - [x] Preserve per-weapon magazine ammo when switching weapons
@@ -36,7 +37,7 @@
 - [ ] Create 20 finished character models (10 male, 10 female), rigs, animations, portraits and cosmetics.
 - [ ] Replace greybox scenes with six finished compact maps and validate spawn/loot/zone fairness.
 - [ ] Add minimap, current/next zone visualization, safe-zone boundary and final-zone selection.
-- [ ] Add full Arabic/English localized UI, RTL layout, settings screens and accessibility.
+- [ ] Complete Arabic font embedding, glyph shaping and RTL layout; add full settings screens, accessibility and final UI review.
 - [ ] Profile on representative low/mid/high Android devices; optimize CPU, GPU, memory, draw calls and thermal behavior.
 - [ ] Configure Android signing and iOS Xcode build; test cross-platform sessions on real devices.
 - [ ] Audit every third-party asset license and privacy/permission disclosure.
