@@ -31,6 +31,7 @@ namespace RevoBattle.Player
 
         private void Update()
         {
+            bool wasGrounded = controller.isGrounded;
             Vector3 forward = cameraBasis ? cameraBasis.forward : transform.forward;
             Vector3 right = cameraBasis ? cameraBasis.right : transform.right;
             forward.y = 0; right.y = 0; forward.Normalize(); right.Normalize();
@@ -42,10 +43,18 @@ namespace RevoBattle.Player
 
             if (controller.isGrounded && verticalVelocity.y < 0f) verticalVelocity.y = -2f;
             if (jumpQueued && controller.isGrounded && !crouch)
+            {
                 verticalVelocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
+                AudioManager.Instance?.PlayJump(transform.position);
+            }
             jumpQueued = false;
             verticalVelocity.y += gravity * Time.deltaTime;
             controller.Move(verticalVelocity * Time.deltaTime);
+            if (!wasGrounded && controller.isGrounded)
+            {
+                float landingImpact = Mathf.InverseLerp(-2f, 0f, verticalVelocity.y);
+                AudioManager.Instance?.PlayLanding(transform.position, 0.55f + landingImpact * 0.65f);
+            }
             if (planar.sqrMagnitude > 0.02f)
             {
                 Quaternion target = Quaternion.LookRotation(planar);
