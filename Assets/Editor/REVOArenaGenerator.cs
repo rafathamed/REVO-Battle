@@ -11,7 +11,11 @@ namespace RevoBattle.Editor
     {
         private static readonly string[] Names = { "Arena_Desert", "Arena_ForestVillage", "Arena_SnowCity", "Arena_Quarry", "Arena_OldHarbor", "Arena_RelayStation" };
         [MenuItem("REVO/Create Demo Arenas")]
-        public static void CreateArenas()
+        public static void CreateArenas() => GenerateArenas(true);
+
+        public static void GenerateArenasForBuild() => GenerateArenas(false);
+
+        private static void GenerateArenas(bool showDialog)
         {
             Directory.CreateDirectory("Assets/Scenes");
             for (int i = 0; i < Names.Length; i++)
@@ -45,7 +49,7 @@ namespace RevoBattle.Editor
             }
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            EditorUtility.DisplayDialog("REVO BATTLE", "Six compact arena blockout scenes were created in Assets/Scenes.", "OK");
+            if (showDialog) EditorUtility.DisplayDialog("REVO BATTLE", "Six compact arena blockout scenes were created in Assets/Scenes.", "OK");
         }
         private static void CreateCover(Vector3 position, Vector3 scale, string name)
         {
