@@ -1,5 +1,4 @@
 using UnityEngine;
-using RevoBattle.Audio;
 
 namespace RevoBattle.Combat
 {
@@ -12,7 +11,6 @@ namespace RevoBattle.Combat
             if (!health || !health.IsAlive) return;
             Armor armor = target.GetComponentInParent<Armor>();
             health.ApplyDamage(armor ? armor.Absorb(damage) : damage);
-            AudioManager.Instance?.PlayHit(health.transform.position);
         }
     }
 }
