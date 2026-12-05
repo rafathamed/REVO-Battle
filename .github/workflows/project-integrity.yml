@@ -239,5 +239,10 @@ jobs:
           if "randomizeCenterOnStart" not in zone_controller or "UnityEngine.Random.Range(-centerRandomRange, centerRandomRange)" not in zone_controller:
               raise SystemExit("Safe-zone center is not randomized per match")
           
+          if "EnsureCharacterCatalog" not in generator_source or "maleIds" not in generator_source or "femaleIds" not in generator_source:
+              raise SystemExit("Twenty original character definition assets are not generated")
+          if "catalog.characters = definitions" not in generator_source:
+              raise SystemExit("Generated character definitions are not assembled into the catalog")
+          
           print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas and live HUD and touch controls, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
           PY
