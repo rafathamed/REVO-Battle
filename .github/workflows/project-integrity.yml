@@ -56,7 +56,7 @@ jobs:
 
           weapon = (root / "Assets/REVO/Scripts/Combat/WeaponController.cs").read_text(encoding="utf-8")
           inventory = (root / "Assets/REVO/Scripts/Items/Inventory.cs").read_text(encoding="utf-8")
-          for token in ("ReloadCoroutine", "ArmorAwareDamage.Apply", "inventory.Count", "inventory.Remove", "AmmoChanged", "CancelReload", "RaycastNonAlloc", "HitBufferSize", "GetComponentInParent<Health>()", "ownerHealth.IsAlive"):
+          for token in ("ReloadCoroutine", "ArmorAwareDamage.Apply", "inventory.Count", "inventory.Remove", "AmmoChanged", "CancelReload", "RaycastNonAlloc", "HitBufferSize", "GetComponentInParent<Health>()", "ownerHealth.IsAlive", "Dictionary<WeaponDefinition, int>", "magazineAmmo.TryGetValue", "magazineAmmo[equipped]"):
               if token not in weapon:
                   raise SystemExit(f"Weapon combat flow is missing required behavior: {token}")
           if "public int Count(string id)" not in inventory:
