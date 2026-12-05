@@ -9,11 +9,14 @@ namespace RevoBattle.Combat
     [RequireComponent(typeof(Inventory))]
     public sealed class WeaponController : MonoBehaviour
     {
+        private const int HitBufferSize = 32;
         [SerializeField] private Camera aimCamera;
         [SerializeField] private Transform muzzle;
         [SerializeField] private WeaponDefinition equipped;
         [SerializeField] private LayerMask hitMask = ~0;
         [SerializeField] private Inventory inventory;
+        private readonly RaycastHit[] hitBuffer = new RaycastHit[HitBufferSize];
+        private Health ownerHealth;
         private int ammo;
         private float nextShot;
         private bool reloading;
@@ -31,6 +34,7 @@ namespace RevoBattle.Combat
         private void Awake()
         {
             if (!inventory) inventory = GetComponent<Inventory>();
+            ownerHealth = GetComponent<Health>();
             if (equipped) ammo = Mathf.Clamp(equipped.magazineSize, 0, 1000);
             RaiseAmmoChanged();
         }
@@ -51,7 +55,9 @@ namespace RevoBattle.Combat
 
         public void TryFire()
         {
-            if (!equipped || reloading || Time.time < nextShot) return;
+            if (!equipped || reloading || Time.time < nextShot ||
+                (ownerHealth && !ownerHealth.IsAlive)) return;
+
             Vector3 soundPosition = muzzle ? muzzle.position : transform.position;
             if (ammo <= 0)
             {
@@ -73,16 +79,40 @@ namespace RevoBattle.Combat
                 UnityEngine.Random.Range(-spread, spread), 1f).normalized;
             Vector3 direction = cam.transform.TransformDirection(localDirection);
             Vector3 rayOrigin = cam.transform.position;
+            float maxRange = Mathf.Max(1f, equipped.range);
 
-            if (Physics.Raycast(rayOrigin, direction, out RaycastHit hit,
-                Mathf.Max(1f, equipped.range), hitMask, QueryTriggerInteraction.Ignore))
+            int hitCount = Physics.RaycastNonAlloc(rayOrigin, direction, hitBuffer,
+                maxRange, hitMask, QueryTriggerInteraction.Ignore);
+            int nearestIndex = -1;
+            float nearestDistance = maxRange;
+
+            for (int i = 0; i < hitCount; i++)
             {
+                Collider candidate = hitBuffer[i].collider;
+                if (!candidate) continue;
+
+                Health hitHealth = candidate.GetComponentInParent<Health>();
+                if ((ownerHealth && hitHealth == ownerHealth) ||
+                    candidate.transform == transform ||
+                    candidate.transform.IsChildOf(transform))
+                    continue;
+
+                if (hitBuffer[i].distance < nearestDistance)
+                {
+                    nearestDistance = hitBuffer[i].distance;
+                    nearestIndex = i;
+                }
+            }
+
+            if (nearestIndex >= 0)
+            {
+                RaycastHit hit = hitBuffer[nearestIndex];
                 ArmorAwareDamage.Apply(hit.collider.gameObject, Mathf.Max(0f, equipped.damage));
                 ShotFired?.Invoke(hit.point);
             }
             else
             {
-                ShotFired?.Invoke(rayOrigin + direction * Mathf.Max(1f, equipped.range));
+                ShotFired?.Invoke(rayOrigin + direction * maxRange);
             }
         }
 
