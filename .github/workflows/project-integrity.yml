@@ -113,5 +113,15 @@ jobs:
           if "Mathf.InverseLerp(-2f, -18f, verticalVelocity.y)" not in (root / "Assets/REVO/Scripts/Player/PlayerMotor.cs").read_text(encoding="utf-8"):
               raise SystemExit("Landing intensity must increase with downward impact velocity")
 
+          zone_receiver = (root / "Assets/REVO/Scripts/World/ZoneDamageReceiver.cs").read_text(encoding="utf-8")
+          for token in ("tick = 0f", "zone.IsInside(transform.position)", "zone.DamagePerSecond * elapsed", "private void OnDisable()"):
+              if token not in zone_receiver:
+                  raise SystemExit(f"Safe-zone damage timing is missing: {token}")
+
+          zone_controller = (root / "Assets/REVO/Scripts/World/ZoneController.cs").read_text(encoding="utf-8")
+          for token in ("private void OnValidate()", "Mathf.Max(1f, phase.duration)", "Mathf.Max(1f, phase.targetRadius)", "UpdateVisual();"):
+              if token not in zone_controller:
+                  raise SystemExit(f"Safe-zone phase validation is missing: {token}")
+
           print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
           PY
