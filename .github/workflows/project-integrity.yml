@@ -70,9 +70,12 @@ jobs:
           if not audio_script.exists():
               raise SystemExit("Procedural audio manager is missing")
           audio_source = audio_script.read_text(encoding="utf-8")
-          for token in ("PlayGunshot", "PlayFootstep", "PlayReload", "PlayExplosion", "PlayHit", "PlayZoneWarning", "PlayUiClick", "DontDestroyOnLoad"):
+          for token in ("PlayGunshot", "PlayFootstep", "PlayReload", "PlayExplosion", "PlayHit", "PlayZoneWarning", "PlayUiClick", "DontDestroyOnLoad", "SetSceneAmbience", "MakeAmbience", "pistolShot", "smgShot", "rifleShot", "shotgunShot", "sniperShot"):
               if token not in audio_source:
                   raise SystemExit(f"Audio system is missing required feature: {token}")
+          for arena in ("Desert", "Forest", "Snow", "Quarry", "Harbor", "Relay"):
+              if arena not in audio_source:
+                  raise SystemExit(f"Audio system is missing the {arena} arena soundscape")
           for script_path, token in (
               ("Assets/REVO/Scripts/Combat/WeaponController.cs", "PlayGunshot"),
               ("Assets/REVO/Scripts/Player/PlayerMotor.cs", "PlayFootstep"),
