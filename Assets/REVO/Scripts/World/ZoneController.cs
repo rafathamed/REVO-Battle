@@ -22,25 +22,32 @@ namespace RevoBattle.World
 
         public float CurrentRadius => currentRadius;
         public float DamagePerSecond => damagePerSecond;
+        public int CurrentPhase => phaseIndex;
         public event Action<int, float> PhaseChanged;
 
         private void Awake()
         {
-            currentRadius = Mathf.Max(1f, currentRadius);
-            damagePerSecond = Mathf.Max(0f, damagePerSecond);
+            ClampConfiguration();
             UpdateVisual();
         }
 
         private void OnValidate()
         {
+            ClampConfiguration();
+        }
+
+        private void ClampConfiguration()
+        {
             currentRadius = Mathf.Max(1f, currentRadius);
             damagePerSecond = Mathf.Max(0f, damagePerSecond);
             if (phases == null) return;
 
+            float previousRadius = currentRadius;
             for (int i = 0; i < phases.Length; i++)
             {
                 phases[i].duration = Mathf.Max(1f, phases[i].duration);
-                phases[i].targetRadius = Mathf.Max(1f, phases[i].targetRadius);
+                phases[i].targetRadius = Mathf.Clamp(phases[i].targetRadius, 1f, previousRadius);
+                previousRadius = phases[i].targetRadius;
             }
         }
 
