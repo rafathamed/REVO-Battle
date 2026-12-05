@@ -39,6 +39,7 @@ namespace RevoBattle.Editor
             WeaponDefinition rifle = EnsureStarterWeapon();
             WeaponDefinition[] weaponCatalog = EnsureWeaponCatalog(rifle);
             EnsureCharacterCatalog();
+            EnsureArenaDefinitions();
 
             for (int i = 0; i < Names.Length; i++)
             {
@@ -185,6 +186,42 @@ namespace RevoBattle.Editor
             asset.automatic = weaponClass != RevoBattle.Combat.WeaponClass.Sniper && weaponClass != RevoBattle.Combat.WeaponClass.Shotgun;
             AssetDatabase.CreateAsset(asset, path);
             return asset;
+        }
+
+        private static void EnsureArenaDefinitions()
+        {
+            Directory.CreateDirectory("Assets/REVO/Content/Arenas");
+            string[] ids = { "desert", "forest-village", "snow-city", "quarry", "old-harbor", "relay-station" };
+            string[] english = { "Dune Outpost", "Green Hollow", "Frostline City", "Stonebreak Quarry", "Old Harbor", "Relay Point" };
+            string[] arabic = { "مخفر الكثبان", "قرية الغابة", "مدينة الصقيع", "محجر الصخور", "الميناء القديم", "محطة الإرسال" };
+            string[] notes =
+            {
+                "Compact desert outpost with exposed lanes, low rock cover and a central depot.",
+                "Compact woodland village with tree cover, a central hall and short sightlines.",
+                "Snow-covered compact city block with shelter buildings and mixed visibility.",
+                "Rocky quarry with uneven cover, industrial obstacles and elevation changes.",
+                "Harbor container yard with a crane landmark and short container corridors.",
+                "Compact relay facility with a central core and four antenna structures."
+            };
+
+            for (int i = 0; i < ids.Length; i++)
+            {
+                string path = "Assets/REVO/Content/Arenas/" + ids[i] + ".asset";
+                RevoBattle.World.ArenaDefinition arena = AssetDatabase.LoadAssetAtPath<RevoBattle.World.ArenaDefinition>(path);
+                if (!arena)
+                {
+                    arena = ScriptableObject.CreateInstance<RevoBattle.World.ArenaDefinition>();
+                    AssetDatabase.CreateAsset(arena, path);
+                }
+                arena.arenaId = ids[i];
+                arena.displayNameEnglish = english[i];
+                arena.displayNameArabic = arabic[i];
+                arena.playableDiameter = 100f;
+                arena.recommendedMinPlayers = 2;
+                arena.recommendedMaxPlayers = 10;
+                arena.designNotes = notes[i];
+                EditorUtility.SetDirty(arena);
+            }
         }
 
         private static RevoBattle.Player.CharacterCatalog EnsureCharacterCatalog()
