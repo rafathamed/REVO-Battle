@@ -23,15 +23,20 @@ namespace RevoBattle.Editor
             Directory.CreateDirectory("Builds");
             REVOArenaGenerator.GenerateArenasForBuild();
 
-            var scenePaths = AssetDatabase.FindAssets("t:Scene", new[] { "Assets/Scenes" })
+            var allScenePaths = AssetDatabase.FindAssets("t:Scene", new[] { "Assets/Scenes" })
                 .Select(AssetDatabase.GUIDToAssetPath)
                 .Where(path => path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+            var arenaScenePaths = allScenePaths
+                .Where(path => Path.GetFileNameWithoutExtension(path).StartsWith("Arena_", StringComparison.Ordinal))
                 .OrderBy(path => path, StringComparer.Ordinal)
                 .ToArray();
+            const string menuScenePath = "Assets/Scenes/REVO_MainMenu.unity";
 
-            if (scenePaths.Length != 6)
-                throw new BuildFailedException($"Expected 6 generated arena scenes, found {scenePaths.Length}.");
+            if (arenaScenePaths.Length != 6 || !File.Exists(menuScenePath))
+                throw new BuildFailedException($"Expected a main menu and 6 generated arena scenes; found {arenaScenePaths.Length} arenas and menuExists={File.Exists(menuScenePath)}.");
 
+            string[] scenePaths = new[] { menuScenePath }.Concat(arenaScenePaths).ToArray();
             EditorBuildSettings.scenes = scenePaths
                 .Select(path => new EditorBuildSettingsScene(path, true))
                 .ToArray();
