@@ -119,7 +119,7 @@ jobs:
                   raise SystemExit(f"Safe-zone damage timing is missing: {token}")
 
           zone_controller = (root / "Assets/REVO/Scripts/World/ZoneController.cs").read_text(encoding="utf-8")
-          for token in ("private void OnValidate()", "Mathf.Max(1f, phase.duration)", "Mathf.Max(1f, phase.targetRadius)", "UpdateVisual();"):
+          for token in ("private void OnValidate()", "Mathf.Max(1f, phase.duration)", "Mathf.Max(1f, phases[i].targetRadius)", "UpdateVisual();"):
               if token not in zone_controller:
                   raise SystemExit(f"Safe-zone phase validation is missing: {token}")
 
