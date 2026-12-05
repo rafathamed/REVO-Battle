@@ -17,6 +17,8 @@ namespace RevoBattle.World
         [SerializeField] private Phase[] phases;
         [SerializeField, Min(1f)] private float currentRadius = 180f;
         [SerializeField, Min(0f)] private float damagePerSecond = 4f;
+        [SerializeField] private bool randomizeCenterOnStart = true;
+        [SerializeField, Min(0f)] private float centerRandomRange = 4f;
         private int phaseIndex;
         private float phaseTime;
 
@@ -27,6 +29,13 @@ namespace RevoBattle.World
 
         private void Awake()
         {
+            if (randomizeCenterOnStart && centerRandomRange > 0f)
+            {
+                Vector3 center = transform.position;
+                center.x += UnityEngine.Random.Range(-centerRandomRange, centerRandomRange);
+                center.z += UnityEngine.Random.Range(-centerRandomRange, centerRandomRange);
+                transform.position = center;
+            }
             ClampConfiguration();
             UpdateVisual();
         }
@@ -40,6 +49,7 @@ namespace RevoBattle.World
         {
             currentRadius = Mathf.Max(1f, currentRadius);
             damagePerSecond = Mathf.Max(0f, damagePerSecond);
+            centerRandomRange = Mathf.Max(0f, centerRandomRange);
             if (phases == null) return;
 
             float previousRadius = currentRadius;
