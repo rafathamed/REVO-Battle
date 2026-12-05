@@ -56,7 +56,7 @@ jobs:
 
           weapon = (root / "Assets/REVO/Scripts/Combat/WeaponController.cs").read_text(encoding="utf-8")
           inventory = (root / "Assets/REVO/Scripts/Items/Inventory.cs").read_text(encoding="utf-8")
-          for token in ("ReloadCoroutine", "ArmorAwareDamage.Apply", "inventory.Count", "inventory.Remove", "AmmoChanged", "CancelReload"):
+          for token in ("ReloadCoroutine", "ArmorAwareDamage.Apply", "inventory.Count", "inventory.Remove", "AmmoChanged", "CancelReload", "RaycastNonAlloc", "HitBufferSize", "GetComponentInParent<Health>()", "ownerHealth.IsAlive"):
               if token not in weapon:
                   raise SystemExit(f"Weapon combat flow is missing required behavior: {token}")
           if "public int Count(string id)" not in inventory:
@@ -68,6 +68,11 @@ jobs:
           for token in ("private void OnValidate()", "magazineSize = Mathf.Clamp", "spreadDegrees = Mathf.Clamp", "ammoType ="):
               if token not in definition:
                   raise SystemExit(f"Weapon definition validation is missing: {token}")
+
+          health = (root / "Assets/REVO/Scripts/Combat/Health.cs").read_text(encoding="utf-8")
+          for token in ("maxHealth = Mathf.Max(1f, maxHealth)", "current = Mathf.Max(0f, current - amount)", "Died?.Invoke()"):
+              if token not in health:
+                  raise SystemExit(f"Health validation is missing: {token}")
 
           roster = (root / "Assets/REVO/Scripts/Core/MatchRoster.cs").read_text(encoding="utf-8")
           for token in ("Mathf.Clamp(capacity, 2, 10)", "StringComparison.Ordinal", "player != null", "killerId, id"):
