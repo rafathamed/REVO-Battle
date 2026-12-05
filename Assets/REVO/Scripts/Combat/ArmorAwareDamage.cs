@@ -1,0 +1,15 @@
+using UnityEngine;
+namespace RevoBattle.Combat
+{
+    public static class ArmorAwareDamage
+    {
+        public static void Apply(GameObject target, float damage)
+        {
+            if (!target || damage <= 0f) return;
+            Health health = target.GetComponentInParent<Health>();
+            if (!health) return;
+            Armor armor = target.GetComponentInParent<Armor>();
+            health.ApplyDamage(armor ? armor.Absorb(damage) : damage);
+        }
+    }
+}
