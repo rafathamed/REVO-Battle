@@ -32,3 +32,15 @@
 
 ## تنبيه
 وجود ملفات المصدر أو نجاح فحص بنية المستودع لا يعني أن اللعبة قابلة للتشغيل أو أن ملف APK/IPA قد بُني. لا تعتبر أي خانة مكتملة إلا بعد البناء والاختبار الفعليين.
+
+## تحديث 2026-12-05 — تجهيز مسار البناء
+- [x] إضافة Editor build entry points لتصدير APK Android وXcode project لنظام iOS.
+- [x] إضافة GitHub Actions workflow يدوي باسم **Mobile Build**.
+- [x] تعديل مولّد الساحات ليعمل في وضع Unity batch mode دون نافذة حوار.
+- [x] توسيع فحص المستودع للتحقق من وجود ملفات البناء وربط سر Unity.
+- [ ] إضافة GitHub Actions secret باسم `UNITY_LICENSE` بقيمة ترخيص Unity صالح.
+- [ ] تشغيل Mobile Build والتحقق من نجاح Unity compilation وتوليد artifact.
+- [ ] اختبار APK على جهاز Android فعلي.
+- [ ] فتح مشروع Xcode على macOS وضبط توقيع Apple واختبار iPhone.
+
+**تنبيه:** لم يتم حتى الآن تشغيل مسار Mobile Build، ولم يتم توليد APK أو IPA. تصدير iOS الحالي هو مشروع Xcode غير موقّع، وليس IPA.
