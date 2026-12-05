@@ -29,7 +29,7 @@ namespace RevoBattle.Combat
             if (Physics.Raycast(origin, direction, out RaycastHit hit, equipped.range, hitMask))
             {
                 Health health = hit.collider.GetComponentInParent<Health>();
-                if (health) health.ApplyDamage(equipped.damage);
+                if (health) ArmorAwareDamage.Apply(hit.collider.gameObject, equipped.damage);
             }
         }
         public void Reload()
