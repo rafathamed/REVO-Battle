@@ -3,7 +3,7 @@ using UnityEngine.EventSystems;
 
 namespace RevoBattle.UI
 {
-    public enum MobileAction { Fire, Reload, Jump, Sprint, Crouch, Aim }
+    public enum MobileAction { Fire, Reload, Jump, Sprint, Crouch, Prone, Aim }
 
     public sealed class MobileActionButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
     {
@@ -28,6 +28,7 @@ namespace RevoBattle.UI
                 case MobileAction.Jump: input.Jump(); pressed = false; break;
                 case MobileAction.Sprint: input.SetSprint(true); break;
                 case MobileAction.Crouch: input.SetCrouch(true); break;
+                case MobileAction.Prone: input.SetProne(true); break;
                 case MobileAction.Aim: input.SetAim(true); break;
             }
         }
@@ -42,6 +43,7 @@ namespace RevoBattle.UI
             if (!input) return;
             if (action == MobileAction.Sprint) input.SetSprint(false);
             else if (action == MobileAction.Crouch) input.SetCrouch(false);
+            else if (action == MobileAction.Prone) input.SetProne(false);
             else if (action == MobileAction.Aim) input.SetAim(false);
         }
     }
