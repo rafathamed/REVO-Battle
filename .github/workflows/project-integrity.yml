@@ -204,5 +204,13 @@ jobs:
           for token in ("AudioListener.volume = MasterVolume", "CameraSensitivity"):
               if token not in settings_source:
                   raise SystemExit(f"Persistent game settings are not applied: {token}")
+                    weapon_definition = definition
+          if "public int pelletCount = 1" not in weapon_definition or "pelletCount = Mathf.Clamp(pelletCount, 1, 16)" not in weapon_definition:
+              raise SystemExit("Weapon pellet configuration is missing")
+          if "int pellets = Mathf.Clamp(equipped.pelletCount, 1, 16)" not in weapon or "for (int pellet = 0; pellet < pellets; pellet++)" not in weapon:
+              raise SystemExit("Multi-pellet shotgun hitscan is missing")
+          for token in ("EnsureWeaponCatalog", "REVO_Pistol", "REVO_SMG", "REVO_Shotgun", "REVO_Sniper", "ammo_sniper"):
+              if token not in generator_source:
+                  raise SystemExit(f"Weapon loot catalog is missing: {token}")
                     print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas and live HUD and touch controls, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
           PY
