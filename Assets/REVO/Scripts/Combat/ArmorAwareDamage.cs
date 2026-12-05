@@ -1,4 +1,6 @@
 using UnityEngine;
+using RevoBattle.Audio;
+
 namespace RevoBattle.Combat
 {
     public static class ArmorAwareDamage
@@ -7,9 +9,10 @@ namespace RevoBattle.Combat
         {
             if (!target || damage <= 0f) return;
             Health health = target.GetComponentInParent<Health>();
-            if (!health) return;
+            if (!health || !health.IsAlive) return;
             Armor armor = target.GetComponentInParent<Armor>();
             health.ApplyDamage(armor ? armor.Absorb(damage) : damage);
+            AudioManager.Instance?.PlayHit(health.transform.position);
         }
     }
 }
