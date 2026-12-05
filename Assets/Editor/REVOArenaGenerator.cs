@@ -94,7 +94,7 @@ namespace RevoBattle.Editor
                 ArenaSpawnManager spawnManager = new GameObject("Arena Spawn Manager").AddComponent<ArenaSpawnManager>();
                 SetArrayReferences(spawnManager, "spawnPoints", spawns);
 
-                GameObject player = CreatePlayer(spawns[0].position, rifle, roster, flow);
+                GameObject player = CreatePlayer(spawns[0].position, rifle, roster, flow, zone);
                 RevoBattle.UI.MobileInputBridge mobileInput = SetupMainCamera(player.transform);
                 CreateHud(flow, roster, player.GetComponent<Health>(), player.GetComponent<RevoBattle.Combat.WeaponController>(), zone, mobileInput);
 
@@ -198,7 +198,7 @@ namespace RevoBattle.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static GameObject CreatePlayer(Vector3 position, WeaponDefinition rifle, MatchRoster roster, MatchFlowController flow)
+        private static GameObject CreatePlayer(Vector3 position, WeaponDefinition rifle, MatchRoster roster, MatchFlowController flow, ZoneController zone)
         {
             GameObject player = new GameObject("Player Prototype");
             player.transform.position = position;
@@ -208,6 +208,8 @@ namespace RevoBattle.Editor
             controller.center = new Vector3(0f, 0.9f, 0f);
             RevoBattle.Player.PlayerMotor motor = player.AddComponent<RevoBattle.Player.PlayerMotor>();
             player.AddComponent<RevoBattle.Combat.Health>();
+            RevoBattle.World.ZoneDamageReceiver zoneDamage = player.AddComponent<RevoBattle.World.ZoneDamageReceiver>();
+            SetReference(zoneDamage, "zone", zone);
             RevoBattle.Items.Inventory inventory = player.AddComponent<RevoBattle.Items.Inventory>();
             SeedAmmo(inventory);
             RevoBattle.Combat.WeaponController weapon = player.AddComponent<RevoBattle.Combat.WeaponController>();
