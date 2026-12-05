@@ -9,7 +9,7 @@
 - [x] Match state, player roster and elimination foundations
 - [x] Shrinking-zone and outside-zone damage foundations
 - [x] Runtime procedural audio manager with spatial weapon, footstep, reload, grenade, hit and zone-warning effects
-- [x] Gameplay sound hooks connected to movement, weapons, damage, grenades and zone phases
+- [x] Gameplay sound hooks connected to movement, jump/landing, weapons, damage, elimination, grenades and zone phases
 - [x] Mobile input bridge, touch controls and safe-area fitter
 - [x] Arabic/English language state and persistent graphics/sensitivity/volume settings
 - [x] Character definition/catalog schema with validation for a 10+10 roster
