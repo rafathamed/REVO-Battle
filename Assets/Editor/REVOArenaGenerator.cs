@@ -1,15 +1,29 @@
 #if UNITY_EDITOR
+using System.IO;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using System.IO;
+using UnityEngine.UI;
 
 namespace RevoBattle.Editor
 {
     public static class REVOArenaGenerator
     {
-        private static readonly string[] Names = { "Arena_Desert", "Arena_ForestVillage", "Arena_SnowCity", "Arena_Quarry", "Arena_OldHarbor", "Arena_RelayStation" };
+        private static readonly string[] Names =
+        {
+            "Arena_Desert", "Arena_ForestVillage", "Arena_SnowCity",
+            "Arena_Quarry", "Arena_OldHarbor", "Arena_RelayStation"
+        };
+
+        private static readonly Color[] GroundColors =
+        {
+            new Color(0.66f, 0.48f, 0.29f), new Color(0.24f, 0.38f, 0.25f),
+            new Color(0.72f, 0.78f, 0.82f), new Color(0.43f, 0.43f, 0.40f),
+            new Color(0.31f, 0.39f, 0.42f), new Color(0.34f, 0.36f, 0.40f)
+        };
+
         [MenuItem("REVO/Create Demo Arenas")]
         public static void CreateArenas() => GenerateArenas(true);
 
@@ -18,43 +32,371 @@ namespace RevoBattle.Editor
         private static void GenerateArenas(bool showDialog)
         {
             Directory.CreateDirectory("Assets/Scenes");
+            Directory.CreateDirectory("Assets/REVO/Content/Weapons");
+            MatchSettings settings = EnsureMatchSettings();
+            WeaponDefinition rifle = EnsureStarterWeapon();
+
             for (int i = 0; i < Names.Length; i++)
             {
                 Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
                 scene.name = Names[i];
+                Random.InitState(7300 + i);
                 RenderSettings.ambientLight = new Color(0.48f, 0.5f, 0.54f);
+
+                Material groundMaterial = MakeMaterial(GroundColors[i]);
+                Material wallMaterial = MakeMaterial(Color.Lerp(GroundColors[i], Color.gray, 0.35f));
+                Material accentMaterial = MakeMaterial(new Color(0.18f, 0.25f, 0.31f));
+                Material foliageMaterial = MakeMaterial(i == 2 ? new Color(0.83f, 0.88f, 0.92f) : new Color(0.19f, 0.34f, 0.18f));
+
                 GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
                 ground.name = "Arena Ground";
-                ground.transform.localScale = new Vector3(12f, 1f, 12f);
-                CreateCover(new Vector3(-12, 1, 8), new Vector3(5, 2, 2), "Cover A");
-                CreateCover(new Vector3(10, 1, -7), new Vector3(3, 2, 7), "Cover B");
-                CreateCover(new Vector3(1, 1, 13), new Vector3(7, 2, 2), "Cover C");
+                ground.transform.localScale = new Vector3(10f, 1f, 10f);
+                ground.GetComponent<Renderer>().sharedMaterial = groundMaterial;
+
+                BuildMapLandmarks(i, wallMaterial, accentMaterial, foliageMaterial);
+                BuildPerimeter(wallMaterial);
+
                 GameObject spawnRoot = new GameObject("Spawn Points");
-                for (int p = 0; p < 10; p++)
+                Transform[] spawns = new Transform[10];
+                for (int p = 0; p < spawns.Length; p++)
                 {
-                    float angle = p * Mathf.PI * 2f / 10f;
+                    float angle = p * Mathf.PI * 2f / spawns.Length;
                     GameObject point = new GameObject("Spawn_" + (p + 1).ToString("00"));
                     point.transform.SetParent(spawnRoot.transform);
-                    point.transform.position = new Vector3(Mathf.Cos(angle) * 22f, 1f, Mathf.Sin(angle) * 22f);
+                    point.transform.position = new Vector3(Mathf.Cos(angle) * 34f, 1f, Mathf.Sin(angle) * 34f);
+                    spawns[p] = point.transform;
                 }
-                GameObject zone = new GameObject("Zone Controller");
-                zone.transform.position = Vector3.zero;
-                GameObject player = new GameObject("Player Prototype");
-                player.transform.position = new Vector3(0, 1, -8);
-                player.AddComponent<CharacterController>();
-                player.AddComponent<RevoBattle.Player.PlayerMotor>();
-                player.AddComponent<RevoBattle.Combat.Health>();
-                string path = "Assets/Scenes/" + Names[i] + ".unity";
-                EditorSceneManager.SaveScene(scene, path);
+
+                MatchRoster roster = new GameObject("Match Roster").AddComponent<MatchRoster>();
+                SeedLocalRoster(roster);
+                MatchFlowController flow = new GameObject("Match Flow").AddComponent<MatchFlowController>();
+                SetReference(flow, "settings", settings);
+                SetReference(flow, "roster", roster);
+
+                GameObject zoneObject = new GameObject("Zone Controller");
+                zoneObject.transform.position = Vector3.zero;
+                ZoneController zone = zoneObject.AddComponent<ZoneController>();
+                GameObject zoneVisual = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                zoneVisual.name = "Safe Zone Visual";
+                zoneVisual.transform.SetParent(zoneObject.transform, false);
+                zoneVisual.transform.localPosition = new Vector3(0f, 0.025f, 0f);
+                zoneVisual.transform.localScale = new Vector3(1f, 0.025f, 1f);
+                zoneVisual.GetComponent<Collider>().enabled = false;
+                zoneVisual.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.12f, 0.55f, 0.95f));
+                ConfigureZone(zone, zoneVisual.transform);
+
+                ArenaSpawnManager spawnManager = new GameObject("Arena Spawn Manager").AddComponent<ArenaSpawnManager>();
+                SetArrayReferences(spawnManager, "spawnPoints", spawns);
+
+                GameObject player = CreatePlayer(spawns[0].position, rifle, roster, flow);
+                SetupMainCamera(player.transform);
+                CreateHud(flow, roster, player.GetComponent<Health>(), player.GetComponent<RevoBattle.Combat.WeaponController>(), zone);
+
+                string scenePath = "Assets/Scenes/" + Names[i] + ".unity";
+                EditorSceneManager.SaveScene(scene, scenePath);
             }
+
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            if (showDialog) EditorUtility.DisplayDialog("REVO BATTLE", "Six compact arena blockout scenes were created in Assets/Scenes.", "OK");
+            if (showDialog)
+                EditorUtility.DisplayDialog("REVO BATTLE",
+                    "Six compact arena scenes were regenerated with map blockouts, spawn points, safe zones, a local player prototype, match systems and a live HUD. Replace the greybox art with production assets before release.",
+                    "OK");
         }
-        private static void CreateCover(Vector3 position, Vector3 scale, string name)
+
+        private static MatchSettings EnsureMatchSettings()
         {
-            GameObject cover = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            cover.name = name; cover.transform.position = position; cover.transform.localScale = scale;
+            const string path = "Assets/REVO/Content/MatchSettings.asset";
+            MatchSettings asset = AssetDatabase.LoadAssetAtPath<MatchSettings>(path);
+            if (asset) return asset;
+            Directory.CreateDirectory("Assets/REVO/Content");
+            asset = ScriptableObject.CreateInstance<MatchSettings>();
+            asset.maxPlayers = 10;
+            asset.duration = MatchDuration.FifteenMinutes;
+            asset.initialZoneRadius = 44f;
+            asset.finalZoneRadius = 5f;
+            asset.safeZoneDamagePerSecond = 5f;
+            asset.warmupSeconds = 8f;
+            asset.finalDuelSeconds = 120f;
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+
+        private static WeaponDefinition EnsureStarterWeapon()
+        {
+            const string path = "Assets/REVO/Content/Weapons/REVO_AssaultRifle.asset";
+            WeaponDefinition asset = AssetDatabase.LoadAssetAtPath<WeaponDefinition>(path);
+            if (asset) return asset;
+            asset = ScriptableObject.CreateInstance<WeaponDefinition>();
+            asset.weaponId = "revo_assault_rifle";
+            asset.displayName = "REVO Assault Rifle";
+            asset.weaponClass = RevoBattle.Combat.WeaponClass.AssaultRifle;
+            asset.ammoType = "ammo_rifle";
+            asset.damage = 24f;
+            asset.range = 120f;
+            asset.roundsPerSecond = 8f;
+            asset.magazineSize = 30;
+            asset.reloadSeconds = 1.9f;
+            asset.spreadDegrees = 1.1f;
+            asset.automatic = true;
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+
+        private static void SeedLocalRoster(MatchRoster roster)
+        {
+            SerializedObject so = new SerializedObject(roster);
+            SerializedProperty list = so.FindProperty("players");
+            list.arraySize = 1;
+            SerializedProperty entry = list.GetArrayElementAtIndex(0);
+            entry.FindPropertyRelative("playerId").stringValue = "LOCAL_PLAYER";
+            entry.FindPropertyRelative("displayName").stringValue = "Local Player";
+            entry.FindPropertyRelative("isAlive").boolValue = true;
+            entry.FindPropertyRelative("eliminations").intValue = 0;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static GameObject CreatePlayer(Vector3 position, WeaponDefinition rifle, MatchRoster roster, MatchFlowController flow)
+        {
+            GameObject player = new GameObject("Player Prototype");
+            player.transform.position = position;
+            CharacterController controller = player.AddComponent<CharacterController>();
+            controller.height = 1.8f;
+            controller.radius = 0.38f;
+            controller.center = new Vector3(0f, 0.9f, 0f);
+            RevoBattle.Player.PlayerMotor motor = player.AddComponent<RevoBattle.Player.PlayerMotor>();
+            player.AddComponent<RevoBattle.Combat.Health>();
+            RevoBattle.Items.Inventory inventory = player.AddComponent<RevoBattle.Items.Inventory>();
+            SeedAmmo(inventory);
+            RevoBattle.Combat.WeaponController weapon = player.AddComponent<RevoBattle.Combat.WeaponController>();
+            SetReference(weapon, "equipped", rifle);
+            Transform muzzle = new GameObject("Muzzle").transform;
+            muzzle.SetParent(player.transform, false);
+            muzzle.localPosition = new Vector3(0f, 1.35f, 0.45f);
+            SetReference(weapon, "muzzle", muzzle);
+
+            RevoBattle.Core.PlayerElimination elimination = player.AddComponent<RevoBattle.Core.PlayerElimination>();
+            SetString(elimination, "playerId", "LOCAL_PLAYER");
+            SetReference(elimination, "roster", roster);
+            SetReference(elimination, "matchFlow", flow);
+
+            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            visual.name = "Greybox Character Visual";
+            visual.transform.SetParent(player.transform, false);
+            visual.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            visual.transform.localScale = new Vector3(0.72f, 0.9f, 0.72f);
+            Object.DestroyImmediate(visual.GetComponent<Collider>());
+            visual.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.16f, 0.48f, 0.82f));
+            return player;
+        }
+
+        private static void SeedAmmo(RevoBattle.Items.Inventory inventory)
+        {
+            SerializedObject so = new SerializedObject(inventory);
+            SerializedProperty entries = so.FindProperty("entries");
+            entries.arraySize = 1;
+            SerializedProperty entry = entries.GetArrayElementAtIndex(0);
+            entry.FindPropertyRelative("itemId").stringValue = "ammo_rifle";
+            entry.FindPropertyRelative("amount").intValue = 120;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetupMainCamera(Transform player)
+        {
+            Camera camera = Camera.main;
+            if (!camera) return;
+            RevoBattle.Player.OrbitCamera orbit = camera.gameObject.AddComponent<RevoBattle.Player.OrbitCamera>();
+            SetReference(orbit, "target", player);
+            RevoBattle.Player.PlayerMotor motor = player.GetComponent<RevoBattle.Player.PlayerMotor>();
+            SetReference(motor, "cameraBasis", camera.transform);
+            SetReference(player.GetComponent<RevoBattle.Combat.WeaponController>(), "aimCamera", camera);
+        }
+
+        private static void ConfigureZone(ZoneController zone, Transform visual)
+        {
+            SerializedObject so = new SerializedObject(zone);
+            so.FindProperty("visual").objectReferenceValue = visual;
+            so.FindProperty("currentRadius").floatValue = 44f;
+            so.FindProperty("damagePerSecond").floatValue = 5f;
+            SerializedProperty phases = so.FindProperty("phases");
+            phases.arraySize = 4;
+            float[] durations = { 60f, 55f, 45f, 35f };
+            float[] radii = { 30f, 19f, 10f, 5f };
+            for (int i = 0; i < phases.arraySize; i++)
+            {
+                SerializedProperty phase = phases.GetArrayElementAtIndex(i);
+                phase.FindPropertyRelative("duration").floatValue = durations[i];
+                phase.FindPropertyRelative("targetRadius").floatValue = radii[i];
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void CreateHud(MatchFlowController flow, MatchRoster roster,
+            RevoBattle.Combat.Health health, RevoBattle.Combat.WeaponController weapon, ZoneController zone)
+        {
+            GameObject canvasObject = new GameObject("REVO Match HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            Text state = HudText(canvasObject.transform, "Match State", new Vector2(0.5f, 1f), new Vector2(0f, -38f), new Vector2(480f, 54f), 28);
+            Text timer = HudText(canvasObject.transform, "Match Timer", new Vector2(0.5f, 1f), new Vector2(0f, -91f), new Vector2(220f, 48f), 26);
+            Text alive = HudText(canvasObject.transform, "Alive Count", new Vector2(1f, 1f), new Vector2(-120f, -42f), new Vector2(230f, 48f), 22);
+            Text zoneText = HudText(canvasObject.transform, "Zone Radius", new Vector2(0f, 1f), new Vector2(130f, -42f), new Vector2(260f, 48f), 20);
+            Text healthText = HudText(canvasObject.transform, "Health", new Vector2(0f, 0f), new Vector2(140f, 45f), new Vector2(260f, 52f), 22);
+            Text ammoText = HudText(canvasObject.transform, "Ammo", new Vector2(1f, 0f), new Vector2(-140f, 45f), new Vector2(250f, 52f), 24);
+
+            RevoBattle.UI.MatchHudPresenter presenter = canvasObject.AddComponent<RevoBattle.UI.MatchHudPresenter>();
+            SerializedObject so = new SerializedObject(presenter);
+            so.FindProperty("matchFlow").objectReferenceValue = flow;
+            so.FindProperty("roster").objectReferenceValue = roster;
+            so.FindProperty("localHealth").objectReferenceValue = health;
+            so.FindProperty("localWeapon").objectReferenceValue = weapon;
+            so.FindProperty("zone").objectReferenceValue = zone;
+            so.FindProperty("stateLabel").objectReferenceValue = state;
+            so.FindProperty("timerLabel").objectReferenceValue = timer;
+            so.FindProperty("aliveLabel").objectReferenceValue = alive;
+            so.FindProperty("healthLabel").objectReferenceValue = healthText;
+            so.FindProperty("ammoLabel").objectReferenceValue = ammoText;
+            so.FindProperty("zoneLabel").objectReferenceValue = zoneText;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static Text HudText(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, int fontSize)
+        {
+            GameObject obj = new GameObject(name, typeof(RectTransform), typeof(Text));
+            obj.transform.SetParent(parent, false);
+            RectTransform rect = obj.GetComponent<RectTransform>();
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
+            rect.pivot = new Vector2(anchor.x, anchor.y == 1f ? 1f : 0f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            Text text = obj.GetComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.fontSize = fontSize;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = Color.white;
+            text.fontStyle = FontStyle.Bold;
+            text.raycastTarget = false;
+            text.text = "--";
+            return text;
+        }
+
+        private static void BuildMapLandmarks(int map, Material wall, Material accent, Material foliage)
+        {
+            BuildBuilding(new Vector3(-14f, 0f, 10f), new Vector3(12f, 5f, 9f), wall, accent, "Main Compound");
+            BuildBuilding(new Vector3(17f, 0f, -12f), new Vector3(10f, 4f, 8f), accent, wall, "Outpost");
+            CreateBlock(new Vector3(0f, 1f, 23f), new Vector3(12f, 2f, 3f), wall, "Central Cover");
+            CreateBlock(new Vector3(-27f, 1f, -20f), new Vector3(4f, 2f, 12f), accent, "Outer Cover");
+
+            if (map == 0)
+            {
+                for (int i = 0; i < 7; i++) CreateBlock(new Vector3(-30f + i * 9f, 1f, 1f), new Vector3(3f, 2f, 3f), accent, "Desert Rock " + i);
+                BuildBuilding(new Vector3(2f, 0f, -23f), new Vector3(14f, 6f, 9f), wall, accent, "Desert Depot");
+            }
+            else if (map == 1 || map == 2)
+            {
+                for (int i = 0; i < 12; i++)
+                {
+                    float x = Random.Range(-39f, 39f), z = Random.Range(-39f, 39f);
+                    CreateTree(new Vector3(x, 0f, z), foliage, accent, "Tree " + i);
+                }
+                BuildBuilding(new Vector3(0f, 0f, -25f), new Vector3(11f, 5f, 10f), wall, accent, map == 1 ? "Village Hall" : "Snow Shelter");
+            }
+            else if (map == 3)
+            {
+                for (int i = 0; i < 8; i++) CreateBlock(new Vector3(Random.Range(-35f, 35f), 1f, Random.Range(-35f, 35f)), new Vector3(Random.Range(3f, 8f), Random.Range(2f, 6f), Random.Range(3f, 8f)), accent, "Quarry Boulder " + i);
+                CreateBlock(new Vector3(0f, 3f, 0f), new Vector3(16f, 6f, 5f), wall, "Processing Conveyor");
+            }
+            else if (map == 4)
+            {
+                for (int i = 0; i < 4; i++) CreateBlock(new Vector3(-27f + i * 18f, 1.5f, 29f), new Vector3(11f, 3f, 5f), accent, "Harbor Container " + i);
+                CreateBlock(new Vector3(27f, 4f, -27f), new Vector3(3f, 8f, 3f), wall, "Harbor Crane Tower");
+            }
+            else
+            {
+                CreateBlock(new Vector3(0f, 3f, 0f), new Vector3(16f, 6f, 16f), accent, "Relay Core");
+                for (int i = 0; i < 4; i++) CreateBlock(new Vector3(-28f + i * 18f, 2f, -28f), new Vector3(5f, 4f, 5f), wall, "Antenna Base " + i);
+            }
+        }
+
+        private static void BuildBuilding(Vector3 position, Vector3 size, Material walls, Material roof, string name)
+        {
+            float t = 0.45f;
+            CreateBlock(position + new Vector3(0f, size.y * 0.5f, -size.z * 0.5f), new Vector3(size.x, size.y, t), walls, name + " Back");
+            CreateBlock(position + new Vector3(-size.x * 0.5f, size.y * 0.5f, 0f), new Vector3(t, size.y, size.z), walls, name + " Left");
+            CreateBlock(position + new Vector3(size.x * 0.5f, size.y * 0.5f, 0f), new Vector3(t, size.y, size.z), walls, name + " Right");
+            CreateBlock(position + new Vector3(-size.x * 0.32f, size.y * 0.5f, size.z * 0.5f), new Vector3(size.x * 0.36f, size.y, t), walls, name + " Front Left");
+            CreateBlock(position + new Vector3(size.x * 0.32f, size.y * 0.5f, size.z * 0.5f), new Vector3(size.x * 0.36f, size.y, t), walls, name + " Front Right");
+            CreateBlock(position + new Vector3(0f, size.y + 0.25f, 0f), new Vector3(size.x + 0.8f, 0.5f, size.z + 0.8f), roof, name + " Roof");
+        }
+
+        private static void BuildPerimeter(Material material)
+        {
+            CreateBlock(new Vector3(0f, 1.2f, 49f), new Vector3(100f, 2.4f, 1f), material, "North Boundary");
+            CreateBlock(new Vector3(0f, 1.2f, -49f), new Vector3(100f, 2.4f, 1f), material, "South Boundary");
+            CreateBlock(new Vector3(49f, 1.2f, 0f), new Vector3(1f, 2.4f, 100f), material, "East Boundary");
+            CreateBlock(new Vector3(-49f, 1.2f, 0f), new Vector3(1f, 2.4f, 100f), material, "West Boundary");
+        }
+
+        private static void CreateTree(Vector3 position, Material leaves, Material trunk, string name)
+        {
+            GameObject stem = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            stem.name = name + " Trunk";
+            stem.transform.position = position + Vector3.up * 1.1f;
+            stem.transform.localScale = new Vector3(0.45f, 1.1f, 0.45f);
+            stem.GetComponent<Renderer>().sharedMaterial = trunk;
+            GameObject crown = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            crown.name = name + " Crown";
+            crown.transform.position = position + Vector3.up * 3f;
+            crown.transform.localScale = new Vector3(3.2f, 3.5f, 3.2f);
+            crown.GetComponent<Renderer>().sharedMaterial = leaves;
+        }
+
+        private static void CreateBlock(Vector3 position, Vector3 scale, Material material, string name)
+        {
+            GameObject block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            block.name = name;
+            block.transform.position = position;
+            block.transform.localScale = scale;
+            block.GetComponent<Renderer>().sharedMaterial = material;
+        }
+
+        private static Material MakeMaterial(Color color)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (!shader) shader = Shader.Find("Standard");
+            Material material = new Material(shader);
+            material.color = color;
+            return material;
+        }
+
+        private static void SetReference(Object target, string property, Object value)
+        {
+            SerializedObject so = new SerializedObject(target);
+            SerializedProperty field = so.FindProperty(property);
+            if (field != null) { field.objectReferenceValue = value; so.ApplyModifiedPropertiesWithoutUndo(); }
+        }
+
+        private static void SetString(Object target, string property, string value)
+        {
+            SerializedObject so = new SerializedObject(target);
+            SerializedProperty field = so.FindProperty(property);
+            if (field != null) { field.stringValue = value; so.ApplyModifiedPropertiesWithoutUndo(); }
+        }
+
+        private static void SetArrayReferences(Object target, string property, Object[] values)
+        {
+            SerializedObject so = new SerializedObject(target);
+            SerializedProperty array = so.FindProperty(property);
+            array.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+                array.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }
