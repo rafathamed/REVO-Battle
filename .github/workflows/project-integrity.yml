@@ -1,0 +1,42 @@
+name: Project Integrity
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-project:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Unity project metadata
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path(".")
+          manifest = json.loads((root / "Packages/manifest.json").read_text(encoding="utf-8"))
+          assert isinstance(manifest.get("dependencies"), dict) and manifest["dependencies"], "Unity package dependencies are missing"
+
+          version_text = (root / "ProjectSettings/ProjectVersion.txt").read_text(encoding="utf-8")
+          assert "m_EditorVersion:" in version_text, "Unity editor version is missing"
+
+          scripts = list((root / "Assets").rglob("*.cs"))
+          assert scripts, "No C# source files found"
+
+          for script in scripts:
+              text = script.read_text(encoding="utf-8")
+              if text.count("{") != text.count("}"):
+                  raise SystemExit(f"Unbalanced braces in {script}")
+
+          print(f"Project metadata OK; found {len(scripts)} C# scripts.")
+          PY
