@@ -247,5 +247,14 @@ jobs:
           if "EnsureArenaDefinitions" not in generator_source or "Assets/REVO/Content/Arenas/" not in generator_source or "playableDiameter = 100f" not in generator_source:
               raise SystemExit("Six bilingual arena definition assets are not generated")
           
+          menu_controller = root / "Assets/REVO/Scripts/UI/MainMenuController.cs"
+          if not menu_controller.exists() or "GenerateMainMenu" not in generator_source:
+              raise SystemExit("Main menu controller or generated menu scene is missing")
+          if "REVO_MainMenu.unity" not in build_source or "new[] { menuScenePath }.Concat(arenaScenePaths)" not in build_source:
+              raise SystemExit("Build scene order must start with the main menu and include all six arenas")
+          for token in ("StartPractice", "ShowOnlineUnavailable", "ToggleLanguage", "SetGraphicsLow", "SetGraphicsMedium", "SetGraphicsHigh"):
+              if token not in menu_controller.read_text(encoding="utf-8"):
+                  raise SystemExit(f"Main menu action is missing: {token}")
+          
           print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas and live HUD and touch controls, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
           PY
