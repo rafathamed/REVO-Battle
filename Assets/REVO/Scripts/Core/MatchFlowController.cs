@@ -59,7 +59,21 @@ namespace RevoBattle.Core
                 if (roster != null && roster.HasPlayers)
                     ReportAlivePlayers(roster.AliveCount);
                 if (state == MatchState.InProgress)
+                {
+                    remainingSeconds = Mathf.Max(15f, settings.finalDuelSeconds);
                     SetState(MatchState.FinalDuel);
+                    while (remainingSeconds > 0f && state == MatchState.FinalDuel)
+                    {
+                        remainingSeconds = Mathf.Max(0f, remainingSeconds - Time.deltaTime);
+                        yield return null;
+                    }
+                    if (state == MatchState.FinalDuel)
+                    {
+                        int survivors = roster != null ? roster.AliveCount : 0;
+                        Finish(survivors == 1 ? "Last player standing" :
+                            survivors > 1 ? "Final duel time expired — draw" : "No survivors");
+                    }
+                }
             }
         }
 
