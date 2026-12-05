@@ -34,9 +34,25 @@ jobs:
           assert scripts, "No C# source files found"
 
           for script in scripts:
-              text = script.read_text(encoding="utf-8")
-              if text.count("{") != text.count("}"):
+              source = script.read_text(encoding="utf-8")
+              if source.count("{") != source.count("}"):
                   raise SystemExit(f"Unbalanced braces in {script}")
 
-          print(f"Project metadata OK; found {len(scripts)} C# scripts.")
+          build_script = root / "Assets/Editor/REVOBuild.cs"
+          build_workflow = root / ".github/workflows/mobile-build.yml"
+          arena_generator = root / "Assets/Editor/REVOArenaGenerator.cs"
+          for required in (build_script, build_workflow, arena_generator):
+              if not required.exists():
+                  raise SystemExit(f"Missing required build component: {required}")
+
+          build_source = build_script.read_text(encoding="utf-8")
+          for method in ("BuildAndroid", "BuildIOS"):
+              if method not in build_source:
+                  raise SystemExit(f"Missing build entry point: {method}")
+
+          workflow_source = build_workflow.read_text(encoding="utf-8")
+          if "UNITY_LICENSE" not in workflow_source:
+              raise SystemExit("Unity license secret is not wired into the mobile build workflow")
+
+          print(f"Project metadata OK; found {len(scripts)} C# scripts and Android/iOS build entry points.")
           PY
