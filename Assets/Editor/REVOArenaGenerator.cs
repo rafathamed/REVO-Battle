@@ -378,6 +378,7 @@ namespace RevoBattle.Editor
             Text zoneText = HudText(canvasObject.transform, "Zone Radius", new Vector2(0f, 1f), new Vector2(130f, -42f), new Vector2(260f, 48f), 20);
             Text healthText = HudText(canvasObject.transform, "Health", new Vector2(0f, 0f), new Vector2(140f, 45f), new Vector2(260f, 52f), 22);
             Text ammoText = HudText(canvasObject.transform, "Ammo", new Vector2(1f, 0f), new Vector2(-140f, 45f), new Vector2(250f, 52f), 24);
+            Button startButton = HudButton(canvasObject.transform, "Start Match", "START MATCH", new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(260f, 58f));
 
             RevoBattle.UI.MatchHudPresenter presenter = canvasObject.AddComponent<RevoBattle.UI.MatchHudPresenter>();
             SerializedObject so = new SerializedObject(presenter);
@@ -392,8 +393,24 @@ namespace RevoBattle.Editor
             so.FindProperty("healthLabel").objectReferenceValue = healthText;
             so.FindProperty("ammoLabel").objectReferenceValue = ammoText;
             so.FindProperty("zoneLabel").objectReferenceValue = zoneText;
+            so.FindProperty("startButton").objectReferenceValue = startButton;
             so.ApplyModifiedPropertiesWithoutUndo();
             CreateMobileControls(canvasObject.transform, mobileInput);
+        }
+
+        private static Button HudButton(Transform parent, string name, string label, Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            GameObject obj = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            obj.transform.SetParent(parent, false);
+            RectTransform rect = obj.GetComponent<RectTransform>();
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            obj.GetComponent<Image>().color = new Color(0.12f, 0.42f, 0.68f, 0.9f);
+            HudText(obj.transform, label + " Label", new Vector2(0.5f, 0.5f), Vector2.zero, size, 20).text = label;
+            return obj.GetComponent<Button>();
         }
 
         private static void CreateMobileControls(Transform canvas, RevoBattle.UI.MobileInputBridge input)
