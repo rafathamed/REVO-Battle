@@ -15,7 +15,7 @@ namespace RevoBattle.Online
         public static bool IsValid(string code)
         {
             if (string.IsNullOrWhiteSpace(code) || code.Length < 4 || code.Length > 8) return false;
-            foreach (char c in code.ToUpperInvariant()) if (!char.IsLetterOrDigit(c) || c == 'I' || c == 'O' || c == '0' || c == '1') return false;
+            foreach (char raw in code)\n            {\n                char c = char.ToUpperInvariant(raw);\n                bool validLetter = c >= 'A' && c <= 'Z' && c != 'I' && c != 'O';\n                bool validDigit = c >= '2' && c <= '9';\n                if (!validLetter && !validDigit) return false;\n            }
             return true;
         }
     }
