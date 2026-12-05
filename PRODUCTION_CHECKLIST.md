@@ -8,6 +8,8 @@
 - [x] Healing item and timed grenade projectile foundations
 - [x] Match state, player roster and elimination foundations
 - [x] Shrinking-zone and outside-zone damage foundations
+- [x] Runtime procedural audio manager with spatial weapon, footstep, reload, grenade, hit and zone-warning effects
+- [x] Gameplay sound hooks connected to movement, weapons, damage, grenades and zone phases
 - [x] Mobile input bridge, touch controls and safe-area fitter
 - [x] Arabic/English language state and persistent graphics/sensitivity/volume settings
 - [x] Character definition/catalog schema with validation for a 10+10 roster
@@ -24,6 +26,7 @@
 - [ ] Make damage, loot, zone, inventory and match state server-authoritative and cheat-resistant.
 - [ ] Implement weapon-specific ammo reserves, attachments, recoil patterns, armor tiers, healing inventory, grenades and melee.
 - [ ] Add and test prone, vault/climb, animation controller, hit reactions and death/respawn/spectator behavior.
+- [ ] Replace prototype procedural SFX with licensed production recordings; add per-weapon identity, surface-dependent footsteps, environmental ambience and optional music; test audio mixing on devices.
 - [ ] Create 20 finished character models (10 male, 10 female), rigs, animations, portraits and cosmetics.
 - [ ] Replace greybox scenes with six finished compact maps and validate spawn/loot/zone fairness.
 - [ ] Add minimap, current/next zone visualization, safe-zone boundary and final-zone selection.
