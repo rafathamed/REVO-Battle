@@ -19,5 +19,17 @@ namespace RevoBattle.Combat
         [Min(0f)] public float reloadSeconds = 1.8f;
         [Range(0f, 8f)] public float spreadDegrees = 1.2f;
         public bool automatic = true;
+
+        private void OnValidate()
+        {
+            magazineSize = Mathf.Clamp(magazineSize, 1, 1000);
+            damage = Mathf.Max(0.1f, damage);
+            range = Mathf.Max(1f, range);
+            roundsPerSecond = Mathf.Max(0.05f, roundsPerSecond);
+            reloadSeconds = Mathf.Max(0f, reloadSeconds);
+            spreadDegrees = Mathf.Clamp(spreadDegrees, 0f, 8f);
+            if (string.IsNullOrWhiteSpace(weaponId)) weaponId = "weapon_new";
+            if (string.IsNullOrWhiteSpace(ammoType)) ammoType = "ammo_rifle";
+        }
     }
 }
