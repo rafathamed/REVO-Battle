@@ -89,5 +89,12 @@ jobs:
               if token not in (root / script_path).read_text(encoding="utf-8"):
                   raise SystemExit(f"Audio event is not connected: {script_path} -> {token}")
 
+          health_source = (root / "Assets/REVO/Scripts/Combat/Health.cs").read_text(encoding="utf-8")
+          damage_source = (root / "Assets/REVO/Scripts/Combat/ArmorAwareDamage.cs").read_text(encoding="utf-8")
+          if health_source.count("PlayHit(") != 1 or "PlayHit(" in damage_source:
+              raise SystemExit("Hit audio must be emitted once by Health, not duplicated by the armor damage adapter")
+          if "Mathf.InverseLerp(-2f, -18f, verticalVelocity.y)" not in (root / "Assets/REVO/Scripts/Player/PlayerMotor.cs").read_text(encoding="utf-8"):
+              raise SystemExit("Landing intensity must increase with downward impact velocity")
+
           print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas, combat inventory wiring, connected gameplay audio, and Android/iOS build entry points.")
           PY
