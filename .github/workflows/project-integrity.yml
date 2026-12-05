@@ -177,5 +177,20 @@ jobs:
               raise SystemExit("Room code validation must be ASCII-safe")
           if "public abstract class NetworkSessionAdapter" not in (root / "Assets/REVO/Scripts/Online/NetworkSessionAdapter.cs").read_text(encoding="utf-8"):
               raise SystemExit("Network SDK adapter status changed; review actual integration")
-                    print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas and live HUD, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
+                    mobile_actions = root / "Assets/REVO/Scripts/UI/MobileActionButton.cs"
+          weapon_pickup = root / "Assets/REVO/Scripts/Items/WeaponPickup.cs"
+          if not mobile_actions.exists() or not weapon_pickup.exists():
+              raise SystemExit("Mobile action controls or weapon pickup implementation is missing")
+          mobile_source = mobile_actions.read_text(encoding="utf-8")
+          for token in ("IPointerDownHandler", "IPointerUpHandler", "input.Fire()", "input.SetSprint(true)", "input.SetCrouch(true)", "input.SetAim(true)"):
+              if token not in mobile_source:
+                  raise SystemExit(f"Mobile touch action is missing: {token}")
+          pickup_source = weapon_pickup.read_text(encoding="utf-8")
+          for token in ("GetComponentInParent<WeaponController>()", "controller.Equip(weapon)", "trigger.isTrigger = true"):
+              if token not in pickup_source:
+                  raise SystemExit(f"Weapon pickup flow is missing: {token}")
+          for token in ("CreateMobileControls", "CreateActionButton", "TouchJoystick", "TouchLookArea", "MobileInputBridge", "CreateWeaponPickup", "CreateAmmoPickup"):
+              if token not in generator_source:
+                  raise SystemExit(f"Generated mobile arena integration is missing: {token}")
+                    print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas and live HUD and touch controls, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
           PY
