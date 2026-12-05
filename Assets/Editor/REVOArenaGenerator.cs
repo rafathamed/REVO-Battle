@@ -398,6 +398,7 @@ namespace RevoBattle.Editor
             CreateActionButton(canvas, input, "AIM", RevoBattle.UI.MobileAction.Aim, new Vector2(1f, 0f), new Vector2(-150f, 340f), new Vector2(104f, 88f));
             CreateActionButton(canvas, input, "SPRINT", RevoBattle.UI.MobileAction.Sprint, new Vector2(1f, 0f), new Vector2(-470f, 175f), new Vector2(104f, 88f));
             CreateActionButton(canvas, input, "CROUCH", RevoBattle.UI.MobileAction.Crouch, new Vector2(1f, 0f), new Vector2(-470f, 285f), new Vector2(104f, 88f));
+            CreateActionButton(canvas, input, "PRONE", RevoBattle.UI.MobileAction.Prone, new Vector2(1f, 0f), new Vector2(-590f, 285f), new Vector2(104f, 88f));
         }
 
         private static void CreateActionButton(Transform parent, RevoBattle.UI.MobileInputBridge input, string label,
