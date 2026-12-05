@@ -29,7 +29,7 @@ namespace RevoBattle.Core
         private void Update()
         {
             if ((state == MatchState.InProgress || state == MatchState.FinalDuel) &&
-                roster != null && roster.AliveCount > 0)
+                roster != null && roster.HasPlayers)
             {
                 ReportAlivePlayers(roster.AliveCount);
             }
@@ -56,7 +56,7 @@ namespace RevoBattle.Core
 
             if (state == MatchState.InProgress)
             {
-                if (roster != null && roster.AliveCount > 0)
+                if (roster != null && roster.HasPlayers)
                     ReportAlivePlayers(roster.AliveCount);
                 if (state == MatchState.InProgress)
                     SetState(MatchState.FinalDuel);
