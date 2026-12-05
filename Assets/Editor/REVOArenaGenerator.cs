@@ -283,11 +283,11 @@ namespace RevoBattle.Editor
                 int next = (i + 1) % segments;
                 int index = i * 6;
                 triangles[index] = i * 2;
-                triangles[index + 1] = next * 2;
-                triangles[index + 2] = i * 2 + 1;
+                triangles[index + 1] = i * 2 + 1;
+                triangles[index + 2] = next * 2;
                 triangles[index + 3] = i * 2 + 1;
-                triangles[index + 4] = next * 2;
-                triangles[index + 5] = next * 2 + 1;
+                triangles[index + 4] = next * 2 + 1;
+                triangles[index + 5] = next * 2;
             }
             Mesh mesh = new Mesh { name = "Safe Zone Ring Mesh" };
             mesh.vertices = vertices;
