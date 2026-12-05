@@ -212,5 +212,20 @@ jobs:
           for token in ("EnsureWeaponCatalog", "REVO_Pistol", "REVO_SMG", "REVO_Shotgun", "REVO_Sniper", "ammo_sniper"):
               if token not in generator_source:
                   raise SystemExit(f"Weapon loot catalog is missing: {token}")
+          localized = root / "Assets/REVO/Scripts/UI/LocalizedLabel.cs"
+          language_toggle = root / "Assets/REVO/Scripts/UI/LanguageToggleButton.cs"
+          if not localized.exists() or not language_toggle.exists():
+              raise SystemExit("Arabic/English UI label or language toggle is missing")
+          localized_source = localized.read_text(encoding="utf-8")
+          if "LanguageChanged += Refresh" not in localized_source or "language == GameLanguage.Arabic ? arabic : english" not in localized_source:
+              raise SystemExit("Localized UI labels are not connected to language changes")
+          if "LanguageToggleButton" not in generator_source or "AddPersistentListener" not in generator_source:
+              raise SystemExit("Generated HUD language toggle is not wired")
+          hud_source = (root / "Assets/REVO/Scripts/UI/MatchHudPresenter.cs").read_text(encoding="utf-8")
+          if "startButton.onClick.AddListener(BeginMatch)" not in hud_source or "startButton.gameObject.SetActive(state == MatchState.Waiting)" not in hud_source:
+              raise SystemExit("Generated HUD start-match control is not connected")
+          if "alive == 1 && roster != null && roster.PlayerCount >= 2" not in match_flow_source:
+              raise SystemExit("Single-player practice is incorrectly ended as a one-player victory")
+          
           print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas and live HUD and touch controls, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
           PY
