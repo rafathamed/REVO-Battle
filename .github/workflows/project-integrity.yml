@@ -192,5 +192,17 @@ jobs:
           for token in ("CreateMobileControls", "CreateActionButton", "TouchJoystick", "TouchLookArea", "MobileInputBridge", "CreateWeaponPickup", "CreateAmmoPickup"):
               if token not in generator_source:
                   raise SystemExit(f"Generated mobile arena integration is missing: {token}")
-          print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas and live HUD and touch controls, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
+          motor_source = (root / "Assets/REVO/Scripts/Player/PlayerMotor.cs").read_text(encoding="utf-8")
+          for token in ("UpdateStance()", "CanStand()", "OverlapCapsuleNonAlloc", "SetProne(bool value)", "public bool IsProne"):
+              if token not in motor_source:
+                  raise SystemExit(f"Player stance system is missing: {token}")
+          if "targetMotor.IsProne" not in (root / "Assets/REVO/Scripts/Player/OrbitCamera.cs").read_text(encoding="utf-8"):
+              raise SystemExit("Camera does not adapt to prone/crouch stance")
+          if '"PRONE"' not in generator_source or "CreateZoneRing" not in generator_source:
+              raise SystemExit("Generated touch UI or safe-zone boundary is missing")
+          settings_source = (root / "Assets/REVO/Scripts/Core/GameSettings.cs").read_text(encoding="utf-8")
+          for token in ("AudioListener.volume = MasterVolume", "CameraSensitivity"):
+              if token not in settings_source:
+                  raise SystemExit(f"Persistent game settings are not applied: {token}")
+                    print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas and live HUD and touch controls, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
           PY
