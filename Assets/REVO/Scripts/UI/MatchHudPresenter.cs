@@ -27,10 +27,12 @@ namespace RevoBattle.UI
         [SerializeField] private Slider healthBar;
         [SerializeField] private Text ammoLabel;
         [SerializeField] private Text zoneLabel;
+        [SerializeField] private Button startButton;
 
         private void OnEnable()
         {
             if (matchFlow) matchFlow.StateChanged += OnStateChanged;
+            if (startButton) startButton.onClick.AddListener(BeginMatch);
             if (localHealth) localHealth.Changed += OnHealthChanged;
             if (localWeapon) localWeapon.AmmoChanged += OnAmmoChanged;
             RefreshAll();
@@ -39,6 +41,7 @@ namespace RevoBattle.UI
         private void OnDisable()
         {
             if (matchFlow) matchFlow.StateChanged -= OnStateChanged;
+            if (startButton) startButton.onClick.RemoveListener(BeginMatch);
             if (localHealth) localHealth.Changed -= OnHealthChanged;
             if (localWeapon) localWeapon.AmmoChanged -= OnAmmoChanged;
         }
@@ -69,8 +72,15 @@ namespace RevoBattle.UI
                     Mathf.CeilToInt(zone.CurrentRadius) + " m";
         }
 
+        private void BeginMatch()
+        {
+            if (matchFlow && matchFlow.State == MatchState.Waiting && roster && roster.HasPlayers)
+                matchFlow.BeginMatch();
+        }
+
         private void OnStateChanged(MatchState state)
         {
+            if (startButton) startButton.gameObject.SetActive(state == MatchState.Waiting);
             if (!stateLabel) return;
             switch (state)
             {
