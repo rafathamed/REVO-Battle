@@ -26,13 +26,10 @@ jobs:
           root = Path(".")
           manifest = json.loads((root / "Packages/manifest.json").read_text(encoding="utf-8"))
           assert isinstance(manifest.get("dependencies"), dict) and manifest["dependencies"], "Unity package dependencies are missing"
-
           version_text = (root / "ProjectSettings/ProjectVersion.txt").read_text(encoding="utf-8")
           assert "m_EditorVersion:" in version_text, "Unity editor version is missing"
-
           scripts = list((root / "Assets").rglob("*.cs"))
           assert scripts, "No C# source files found"
-
           for script in scripts:
               source = script.read_text(encoding="utf-8")
               if source.count("{") != source.count("}"):
@@ -44,12 +41,10 @@ jobs:
           for required in (build_script, build_workflow, arena_generator):
               if not required.exists():
                   raise SystemExit(f"Missing required build component: {required}")
-
           build_source = build_script.read_text(encoding="utf-8")
           for method in ("BuildAndroid", "BuildIOS"):
               if method not in build_source:
                   raise SystemExit(f"Missing build entry point: {method}")
-
           workflow_source = build_workflow.read_text(encoding="utf-8")
           if "UNITY_LICENSE" not in workflow_source:
               raise SystemExit("Unity license secret is not wired into the mobile build workflow")
@@ -68,7 +63,6 @@ jobs:
           for token in ("private void OnValidate()", "magazineSize = Mathf.Clamp", "spreadDegrees = Mathf.Clamp", "ammoType ="):
               if token not in definition:
                   raise SystemExit(f"Weapon definition validation is missing: {token}")
-
           health = (root / "Assets/REVO/Scripts/Combat/Health.cs").read_text(encoding="utf-8")
           for token in ("maxHealth = Mathf.Max(1f, maxHealth)", "current = Mathf.Max(0f, current - amount)", "Died?.Invoke()"):
               if token not in health:
@@ -78,7 +72,6 @@ jobs:
           for token in ("Mathf.Clamp(capacity, 2, 10)", "StringComparison.Ordinal", "player != null", "killerId, id"):
               if token not in roster:
                   raise SystemExit(f"Match roster safety validation is missing: {token}")
-
           arena_source = arena_generator.read_text(encoding="utf-8")
           if arena_source.count('"Arena_') != 6:
               raise SystemExit("The arena generator must define exactly six compact arena scenes")
@@ -105,7 +98,6 @@ jobs:
           ):
               if token not in (root / script_path).read_text(encoding="utf-8"):
                   raise SystemExit(f"Audio event is not connected: {script_path} -> {token}")
-
           health_source = (root / "Assets/REVO/Scripts/Combat/Health.cs").read_text(encoding="utf-8")
           damage_source = (root / "Assets/REVO/Scripts/Combat/ArmorAwareDamage.cs").read_text(encoding="utf-8")
           if health_source.count("PlayHit(") != 1 or "PlayHit(" in damage_source:
@@ -117,9 +109,8 @@ jobs:
           for token in ("tick = 0f", "zone.IsInside(transform.position)", "zone.DamagePerSecond * elapsed", "private void OnDisable()"):
               if token not in zone_receiver:
                   raise SystemExit(f"Safe-zone damage timing is missing: {token}")
-
           zone_controller = (root / "Assets/REVO/Scripts/World/ZoneController.cs").read_text(encoding="utf-8")
-          for token in ("private void OnValidate()", "phase.duration = Mathf.Max(1f, phases[i].duration)", "Mathf.Clamp(phases[i].targetRadius, 1f, previousRadius)", "UpdateVisual();"):
+          for token in ("private void OnValidate()", "phases[i].duration = Mathf.Max(1f, phases[i].duration)", "Mathf.Clamp(phases[i].targetRadius, 1f, previousRadius)", "UpdateVisual();"):
               if token not in zone_controller:
                   raise SystemExit(f"Safe-zone phase validation is missing: {token}")
 
@@ -127,37 +118,30 @@ jobs:
           for token in ("roster.AliveCount", "MatchState.FinalDuel", "Last player standing", "StopAllCoroutines()"):
               if token not in match_flow:
                   raise SystemExit(f"Match flow completion behavior is missing: {token}")
-
           match_settings = (root / "Assets/REVO/Scripts/Core/MatchSettings.cs").read_text(encoding="utf-8")
           for token in ("MatchDuration.FiveMinutes", "MatchDuration.FifteenMinutes", "MatchDuration.ThirtyMinutes", "initialZoneRadius = Mathf.Max", "warmupSeconds = Mathf.Max"):
               if token not in match_settings:
                   raise SystemExit(f"Match settings validation is missing: {token}")
-
           elimination = (root / "Assets/REVO/Scripts/Core/PlayerElimination.cs").read_text(encoding="utf-8")
           for token in ("roster.Eliminate(playerId)", "matchFlow.ReportAlivePlayers(roster.AliveCount)", "eliminationReported"):
               if token not in elimination:
                   raise SystemExit(f"Player elimination is not connected to match flow: {token}")
-
           roster_source = (root / "Assets/REVO/Scripts/Core/MatchRoster.cs").read_text(encoding="utf-8")
           for token in ("public bool HasPlayers", "public int PlayerCount", "new HashSet<string>", "seen.Add(player.playerId.Trim())"):
               if token not in roster_source:
                   raise SystemExit(f"Roster readiness/sanitization is missing: {token}")
-
           match_flow_source = (root / "Assets/REVO/Scripts/Core/MatchFlowController.cs").read_text(encoding="utf-8")
           for token in ("roster.HasPlayers", "ReportAlivePlayers(roster.AliveCount)", "No survivors"):
               if token not in match_flow_source:
                   raise SystemExit(f"Match completion handling is missing: {token}")
-
           inventory_source = inventory.read_text(encoding="utf-8")
           for token in ("private void Sanitize()", "new Dictionary<string, int>", "int.MaxValue - current", "capacity = Mathf.Max(1, capacity)"):
               if token not in inventory_source:
                   raise SystemExit(f"Inventory safety handling is missing: {token}")
-
           armor_source = (root / "Assets/REVO/Scripts/Combat/Armor.cs").read_text(encoding="utf-8")
           for token in ("damageReduction = Mathf.Clamp", "durability = Mathf.Clamp", "public bool IsBroken", "Mathf.Min(durability, incoming * damageReduction)"):
               if token not in armor_source:
                   raise SystemExit(f"Armor durability validation is missing: {token}")
-
           for token in ("private void ClampConfiguration()", "previousRadius = phases[i].targetRadius", "public int CurrentPhase"):
               if token not in zone_controller:
                   raise SystemExit(f"Safe-zone progression validation is missing: {token}")
