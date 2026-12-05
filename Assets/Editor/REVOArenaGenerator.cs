@@ -42,6 +42,8 @@ namespace RevoBattle.Editor
             {
                 Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
                 scene.name = Names[i];
+                new GameObject("Game Settings").AddComponent<RevoBattle.Core.GameSettings>();
+                new GameObject("Localization Service").AddComponent<RevoBattle.UI.LocalizationService>();
                 Random.InitState(7300 + i);
                 RenderSettings.ambientLight = new Color(0.48f, 0.5f, 0.54f);
 
@@ -379,6 +381,9 @@ namespace RevoBattle.Editor
             Text healthText = HudText(canvasObject.transform, "Health", new Vector2(0f, 0f), new Vector2(140f, 45f), new Vector2(260f, 52f), 22);
             Text ammoText = HudText(canvasObject.transform, "Ammo", new Vector2(1f, 0f), new Vector2(-140f, 45f), new Vector2(250f, 52f), 24);
             Button startButton = HudButton(canvasObject.transform, "Start Match", "START MATCH", new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(260f, 58f));
+            Button languageButton = HudButton(canvasObject.transform, "Language Toggle", "EN / AR", new Vector2(0f, 1f), new Vector2(70f, -145f), new Vector2(110f, 52f));
+            RevoBattle.UI.LanguageToggleButton languageToggle = languageButton.gameObject.AddComponent<RevoBattle.UI.LanguageToggleButton>();
+            UnityEventTools.AddPersistentListener(languageButton.onClick, languageToggle.ToggleLanguage);
 
             RevoBattle.UI.MatchHudPresenter presenter = canvasObject.AddComponent<RevoBattle.UI.MatchHudPresenter>();
             SerializedObject so = new SerializedObject(presenter);
@@ -409,7 +414,9 @@ namespace RevoBattle.Editor
             rect.anchoredPosition = position;
             rect.sizeDelta = size;
             obj.GetComponent<Image>().color = new Color(0.12f, 0.42f, 0.68f, 0.9f);
-            HudText(obj.transform, label + " Label", new Vector2(0.5f, 0.5f), Vector2.zero, size, 20).text = label;
+            Text caption = HudText(obj.transform, label + " Label", new Vector2(0.5f, 0.5f), Vector2.zero, size, 20);
+            caption.text = label;
+            AddLocalizedLabel(caption, label, ArabicActionLabel(label));
             return obj.GetComponent<Button>();
         }
 
@@ -482,6 +489,34 @@ namespace RevoBattle.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
             Text caption = HudText(button.transform, label + " Label", new Vector2(0.5f, 0.5f), Vector2.zero, size, action == RevoBattle.UI.MobileAction.Fire ? 23 : 16);
             caption.text = label;
+            AddLocalizedLabel(caption, label, ArabicActionLabel(label));
+        }
+
+        private static void AddLocalizedLabel(Text target, string english, string arabic)
+        {
+            RevoBattle.UI.LocalizedLabel label = target.gameObject.AddComponent<RevoBattle.UI.LocalizedLabel>();
+            SerializedObject so = new SerializedObject(label);
+            so.FindProperty("target").objectReferenceValue = target;
+            so.FindProperty("english").stringValue = english;
+            so.FindProperty("arabic").stringValue = arabic;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static string ArabicActionLabel(string label)
+        {
+            switch (label)
+            {
+                case "FIRE": return "إطلاق";
+                case "JUMP": return "قفز";
+                case "RELOAD": return "تلقيم";
+                case "AIM": return "تصويب";
+                case "SPRINT": return "ركض";
+                case "CROUCH": return "انحناء";
+                case "PRONE": return "انبطاح";
+                case "START MATCH": return "ابدأ الجولة";
+                case "EN / AR": return "اللغة";
+                default: return label;
+            }
         }
 
         private static Text HudText(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, int fontSize)
