@@ -13,6 +13,7 @@ namespace RevoBattle.Core
         [Min(2f)] public float finalZoneRadius = 12f;
         [Min(0f)] public float safeZoneDamagePerSecond = 4f;
         [Min(0f)] public float warmupSeconds = 15f;
+        [Min(15f)] public float finalDuelSeconds = 120f;
 
         public float DurationSeconds => (int)duration * 60f;
 
@@ -28,6 +29,7 @@ namespace RevoBattle.Core
             finalZoneRadius = Mathf.Clamp(finalZoneRadius, 2f, initialZoneRadius);
             safeZoneDamagePerSecond = Mathf.Max(0f, safeZoneDamagePerSecond);
             warmupSeconds = Mathf.Max(0f, warmupSeconds);
+            finalDuelSeconds = Mathf.Max(15f, finalDuelSeconds);
         }
     }
 }
