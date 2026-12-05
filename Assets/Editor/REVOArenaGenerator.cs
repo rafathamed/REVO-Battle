@@ -491,7 +491,7 @@ namespace RevoBattle.Editor
             RectTransform rect = obj.GetComponent<RectTransform>();
             rect.anchorMin = anchor;
             rect.anchorMax = anchor;
-            rect.pivot = new Vector2(anchor.x, anchor.y == 1f ? 1f : 0f);
+            rect.pivot = anchor;
             rect.anchoredPosition = position;
             rect.sizeDelta = size;
             Text text = obj.GetComponent<Text>();
