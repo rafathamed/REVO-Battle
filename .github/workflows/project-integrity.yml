@@ -134,7 +134,7 @@ jobs:
           for token in ("roster.HasPlayers", "ReportAlivePlayers(roster.AliveCount)", "No survivors"):
               if token not in match_flow_source:
                   raise SystemExit(f"Match completion handling is missing: {token}")
-          inventory_source = inventory.read_text(encoding="utf-8")
+          inventory_source = (root / "Assets/REVO/Scripts/Items/Inventory.cs").read_text(encoding="utf-8")
           for token in ("private void Sanitize()", "new Dictionary<string, int>", "int.MaxValue - current", "capacity = Mathf.Max(1, capacity)"):
               if token not in inventory_source:
                   raise SystemExit(f"Inventory safety handling is missing: {token}")
