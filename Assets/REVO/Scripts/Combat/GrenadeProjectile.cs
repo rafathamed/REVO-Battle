@@ -1,4 +1,6 @@
 using UnityEngine;
+using RevoBattle.Audio;
+
 namespace RevoBattle.Combat
 {
     [RequireComponent(typeof(Rigidbody))]
@@ -10,15 +12,18 @@ namespace RevoBattle.Combat
         [SerializeField] private LayerMask damageMask = ~0;
         private float timer;
         private bool detonated;
+
         private void Update()
         {
             if (detonated) return;
             timer += Time.deltaTime;
             if (timer >= fuseSeconds) Detonate();
         }
+
         private void Detonate()
         {
             detonated = true;
+            AudioManager.Instance?.PlayExplosion(transform.position);
             Collider[] hits = Physics.OverlapSphere(transform.position, radius, damageMask);
             foreach (Collider hit in hits)
             {
