@@ -230,5 +230,11 @@ jobs:
           if "ZoneDamageReceiver" not in generator_source or "SetReference(zoneDamage, \"zone\", zone)" not in generator_source:
               raise SystemExit("Generated player is not connected to safe-zone damage")
           
+          minimap = root / "Assets/REVO/Scripts/World/MinimapCameraFollow.cs"
+          if not minimap.exists() or "CreateMinimap" not in generator_source or "REVO_Minimap.renderTexture" not in generator_source:
+              raise SystemExit("Live minimap camera/render texture integration is missing")
+          if "ZoneDamageReceiver" not in generator_source or "SetReference(zoneDamage, \"zone\", zone)" not in generator_source:
+              raise SystemExit("Generated player is not connected to safe-zone damage")
+          
           print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas and live HUD and touch controls, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
           PY
