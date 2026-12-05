@@ -1,4 +1,4 @@
-using UnityEngine;
+using UnityEngine;\nusing RevoBattle.Core;
 
 namespace RevoBattle.Player
 {
@@ -12,7 +12,7 @@ namespace RevoBattle.Player
         [SerializeField] private LayerMask obstructionMask = ~0;
         private float yaw, pitch = 12f;
         private bool firstPerson;
-        public void SetLookDelta(Vector2 delta) { yaw += delta.x * sensitivity; pitch = Mathf.Clamp(pitch - delta.y * sensitivity, minPitch, maxPitch); }
+        public void SetLookDelta(Vector2 delta)\n        {\n            float activeSensitivity = GameSettings.Instance ? GameSettings.Instance.CameraSensitivity : sensitivity;\n            yaw += delta.x * activeSensitivity;\n            pitch = Mathf.Clamp(pitch - delta.y * activeSensitivity, minPitch, maxPitch);\n        }
         public void SetFirstPerson(bool enabled) { firstPerson = enabled; }
 
         private void LateUpdate()
