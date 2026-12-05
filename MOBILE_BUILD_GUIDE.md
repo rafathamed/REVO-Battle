@@ -12,7 +12,7 @@ Add a GitHub Actions secret named `UNITY_LICENSE` containing a valid Unity licen
 2. Start the workflow and wait for the Unity build job to finish.
 3. Download the `REVO-Battle-Android-APK` artifact from the successful run.
 
-The current build script generates six compact **greybox/blockout** arena scenes and exports an ARM64 APK. It is a technical prototype build, not a finished commercial game. Android signing for store distribution is not configured.
+The current build script generates a **main menu** followed by six compact **greybox/blockout** arena scenes. The arena scenes include a local player prototype, orbit camera, touch movement/look/fire/reload/jump/sprint/crouch/prone/aim controls, a live HUD, minimap, randomized shrinking safe zone, starter weapon/ammo pickups, and prototype map geometry. It exports an ARM64 APK. This remains a technical prototype, not a finished commercial game. Android signing for store distribution is not configured.
 
 ## iPhone / iOS
 
@@ -26,6 +26,6 @@ Unity exports an Xcode project; this workflow does not create a signed IPA becau
 
 - The generated arenas are greybox layouts with primitive geometry, not finished art maps.
 - The current player object and gameplay systems are prototype foundations.
-- Photon Fusion and Photon Voice adapters are abstract interfaces; live online multiplayer is not implemented.
-- Character models, animation sets, finished UI, final audio, server authority, anti-cheat and device QA remain production work.
+- Photon Fusion and Photon Voice adapters are abstract interfaces; the lobby UI layer exists, but live online multiplayer and voice are not implemented until the SDK and App ID are supplied and tested.
+- The 20 character entries are data placeholders; finished character models, rigs, animation sets, portraits, polished Arabic RTL typography, final UI, final audio, server authority, anti-cheat and device QA remain production work.
 - A successful APK build proves the Unity project compiled for Android; it does not prove the full online game is feature-complete or device-tested.
