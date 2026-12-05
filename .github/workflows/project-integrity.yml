@@ -161,5 +161,21 @@ jobs:
               if token not in hud_source:
                   raise SystemExit(f"HUD binding is missing: {token}")
 
-          print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas and live HUD, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
+          generator_source = arena_generator.read_text(encoding="utf-8")
+          for token in ("BuildMapLandmarks", "ConfigureZone", "CreateHud", "Arena Spawn Manager", "REVO Match HUD", "Player Prototype"):
+              if token not in generator_source:
+                  raise SystemExit(f"Arena scene integration is missing: {token}")
+          lobby = root / "Assets/REVO/Scripts/Online/RoomLobbyController.cs"
+          if not lobby.exists():
+              raise SystemExit("Lobby UI coordinator is missing")
+          lobby_source = lobby.read_text(encoding="utf-8")
+          for token in ("CreatePrivateRoom", "JoinPrivateRoom", "LeaveRoom", "SetMicrophoneEnabled", "SetSpeakerEnabled", "SetRemotePlayerMuted", "RoomCodeRules.IsValid"):
+              if token not in lobby_source:
+                  raise SystemExit(f"Lobby integration is missing: {token}")
+          room_rules = (root / "Assets/REVO/Scripts/Online/RoomCodeRules.cs").read_text(encoding="utf-8")
+          if "validLetter = c >= 'A' && c <= 'Z'" not in room_rules or "validDigit = c >= '2' && c <= '9'" not in room_rules:
+              raise SystemExit("Room code validation must be ASCII-safe")
+          if "public abstract class NetworkSessionAdapter" not in (root / "Assets/REVO/Scripts/Online/NetworkSessionAdapter.cs").read_text(encoding="utf-8"):
+              raise SystemExit("Network SDK adapter status changed; review actual integration")
+                    print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas and live HUD, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
           PY
