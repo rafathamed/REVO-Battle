@@ -81,7 +81,7 @@ jobs:
               ("Assets/REVO/Scripts/Player/PlayerMotor.cs", "PlayFootstep"),
               ("Assets/REVO/Scripts/Combat/GrenadeProjectile.cs", "PlayExplosion"),
               ("Assets/REVO/Scripts/World/ZoneController.cs", "PlayZoneWarning"),
-              ("Assets/REVO/Scripts/Combat/ArmorAwareDamage.cs", "PlayHit"),
+              ("Assets/REVO/Scripts/Combat/Health.cs", "PlayHit"),
               ("Assets/REVO/Scripts/Player/PlayerMotor.cs", "PlayJump"),
               ("Assets/REVO/Scripts/Player/PlayerMotor.cs", "PlayLanding"),
               ("Assets/REVO/Scripts/Combat/Health.cs", "PlayElimination"),
