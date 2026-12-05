@@ -54,5 +54,17 @@ jobs:
           if "UNITY_LICENSE" not in workflow_source:
               raise SystemExit("Unity license secret is not wired into the mobile build workflow")
 
-          print(f"Project metadata OK; found {len(scripts)} C# scripts and Android/iOS build entry points.")
+          weapon = (root / "Assets/REVO/Scripts/Combat/WeaponController.cs").read_text(encoding="utf-8")
+          inventory = (root / "Assets/REVO/Scripts/Items/Inventory.cs").read_text(encoding="utf-8")
+          for token in ("ReloadCoroutine", "ArmorAwareDamage.Apply", "inventory.Count", "inventory.Remove", "AmmoChanged"):
+              if token not in weapon:
+                  raise SystemExit(f"Weapon combat flow is missing required behavior: {token}")
+          if "public int Count(string id)" not in inventory:
+              raise SystemExit("Inventory stack count API is missing; weapon reserve-ammo reload cannot compile")
+
+          arena_source = arena_generator.read_text(encoding="utf-8")
+          if arena_source.count('"Arena_') != 6:
+              raise SystemExit("The arena generator must define exactly six compact arena scenes")
+
+          print(f"Project metadata OK; found {len(scripts)} C# scripts, six arena definitions, combat inventory wiring, and Android/iOS build entry points.")
           PY
