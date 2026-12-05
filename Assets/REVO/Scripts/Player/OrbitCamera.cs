@@ -11,6 +11,7 @@ namespace RevoBattle.Player
         [SerializeField] private float minPitch = -35f, maxPitch = 70f;
         [SerializeField] private LayerMask obstructionMask = ~0;
         private float yaw, pitch = 12f;
+        private PlayerMotor targetMotor;
         private bool firstPerson;
         public void SetLookDelta(Vector2 delta)\n        {\n            float activeSensitivity = GameSettings.Instance ? GameSettings.Instance.CameraSensitivity : sensitivity;\n            yaw += delta.x * activeSensitivity;\n            pitch = Mathf.Clamp(pitch - delta.y * activeSensitivity, minPitch, maxPitch);\n        }
         public void SetFirstPerson(bool enabled) { firstPerson = enabled; }
@@ -18,8 +19,12 @@ namespace RevoBattle.Player
         private void LateUpdate()
         {
             if (!target) return;
+            if (!targetMotor) targetMotor = target.GetComponent<PlayerMotor>();
             Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
-            Vector3 pivot = target.position + Vector3.up * (firstPerson ? 1.55f : shoulderOffset.y);
+            float stanceHeight = targetMotor && targetMotor.IsProne ? 0.65f :
+                (targetMotor && targetMotor.IsCrouching ? 1.05f : 1.55f);
+            Vector3 pivot = target.position + Vector3.up * (firstPerson ? stanceHeight :
+                (targetMotor && targetMotor.IsProne ? 0.85f : (targetMotor && targetMotor.IsCrouching ? 1.2f : shoulderOffset.y)));
             Vector3 offset = firstPerson ? Vector3.zero : rotation * new Vector3(shoulderOffset.x, 0f, -distance);
             Vector3 desired = pivot + offset;
             if (!firstPerson && Physics.Linecast(pivot, desired, out RaycastHit hit, obstructionMask))
