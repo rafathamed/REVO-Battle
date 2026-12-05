@@ -49,6 +49,8 @@ namespace RevoBattle.Combat
         public void Equip(WeaponDefinition definition)
         {
             CancelReload();
+            if (equipped)
+                magazineAmmo[equipped] = Mathf.Clamp(ammo, 0, equipped.magazineSize);
             equipped = definition;
             if (equipped)
             {
