@@ -1,0 +1,52 @@
+name: Mobile Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Target platform
+        required: true
+        type: choice
+        options:
+          - Android
+          - iOS
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ inputs.platform }}
+    runs-on: ${{ inputs.platform == 'iOS' && 'macos-14' || 'ubuntu-22.04' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 6000.3.0f1
+          targetPlatform: ${{ inputs.platform }}
+          buildMethod: ${{ inputs.platform == 'iOS' && 'RevoBattle.Editor.REVOBuild.BuildIOS' || 'RevoBattle.Editor.REVOBuild.BuildAndroid' }}
+          allowDirtyBuild: true
+
+      - name: Upload Android APK
+        if: inputs.platform == 'Android'
+        uses: actions/upload-artifact@v4
+        with:
+          name: REVO-Battle-Android-APK
+          path: Builds/Android/REVO-Battle.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload iOS Xcode project
+        if: inputs.platform == 'iOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: REVO-Battle-iOS-Xcode-Project
+          path: Builds/iOS
+          if-no-files-found: error
+          retention-days: 14
