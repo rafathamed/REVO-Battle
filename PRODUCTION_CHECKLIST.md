@@ -18,6 +18,7 @@
 - [x] Generated local player prototype with orbit camera, health, inventory, weapon, elimination and mobile input bridge
 - [x] Generated live match HUD for state, timer, alive count, health, ammo and zone radius
 - [x] Generated mobile touch controls for movement, look, continuous fire, reload, jump, sprint, crouch, prone and aim
+- [x] Generated main menu scene before the six arenas, with practice entry, language toggle and graphics presets
 - [x] Generated Start Match button, EN/AR language toggle and one-player practice flow
 - [x] Lobby UI coordinator for private room codes, join/leave, microphone permission, speaker and per-player mute (SDK adapter still required)
 - [x] Final duel timeout and safe draw resolution
