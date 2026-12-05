@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.IO;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Events;
 using UnityEditor.SceneManagement;
@@ -37,6 +38,7 @@ namespace RevoBattle.Editor
             MatchSettings settings = EnsureMatchSettings();
             WeaponDefinition rifle = EnsureStarterWeapon();
             WeaponDefinition[] weaponCatalog = EnsureWeaponCatalog(rifle);
+            EnsureCharacterCatalog();
 
             for (int i = 0; i < Names.Length; i++)
             {
@@ -183,6 +185,49 @@ namespace RevoBattle.Editor
             asset.automatic = weaponClass != RevoBattle.Combat.WeaponClass.Sniper && weaponClass != RevoBattle.Combat.WeaponClass.Shotgun;
             AssetDatabase.CreateAsset(asset, path);
             return asset;
+        }
+
+        private static RevoBattle.Player.CharacterCatalog EnsureCharacterCatalog()
+        {
+            const string catalogPath = "Assets/REVO/Content/CharacterCatalog.asset";
+            RevoBattle.Player.CharacterCatalog catalog = AssetDatabase.LoadAssetAtPath<RevoBattle.Player.CharacterCatalog>(catalogPath);
+            if (!catalog)
+            {
+                catalog = ScriptableObject.CreateInstance<RevoBattle.Player.CharacterCatalog>();
+                AssetDatabase.CreateAsset(catalog, catalogPath);
+            }
+
+            string[] maleIds = { "fares", "nader", "salim", "mazen", "raed", "yazan", "kenan", "jad", "taim", "asim" };
+            string[] maleEn = { "Fares", "Nader", "Salim", "Mazen", "Raed", "Yazan", "Kenan", "Jad", "Taim", "Asim" };
+            string[] maleAr = { "فارس", "نادر", "سليم", "مازن", "رائد", "يزن", "كنان", "جاد", "تيم", "عاصم" };
+            string[] femaleIds = { "layan", "nour", "salma", "mira", "jana", "tala", "rana", "yara", "dima", "lara" };
+            string[] femaleEn = { "Layan", "Nour", "Salma", "Mira", "Jana", "Tala", "Rana", "Yara", "Dima", "Lara" };
+            string[] femaleAr = { "ليان", "نور", "سلمى", "ميرا", "جنى", "تالا", "رنا", "يارا", "ديمة", "لارا" };
+            List<RevoBattle.Player.CharacterDefinition> definitions = new List<RevoBattle.Player.CharacterDefinition>();
+            for (int i = 0; i < 10; i++)
+            {
+                definitions.Add(EnsureCharacter(maleIds[i], maleEn[i], maleAr[i], RevoBattle.Player.CharacterGender.Male));
+                definitions.Add(EnsureCharacter(femaleIds[i], femaleEn[i], femaleAr[i], RevoBattle.Player.CharacterGender.Female));
+            }
+            catalog.characters = definitions;
+            EditorUtility.SetDirty(catalog);
+            return catalog;
+        }
+
+        private static RevoBattle.Player.CharacterDefinition EnsureCharacter(string id, string english,
+            string arabic, RevoBattle.Player.CharacterGender gender)
+        {
+            string path = "Assets/REVO/Content/Characters/" + id + ".asset";
+            RevoBattle.Player.CharacterDefinition character = AssetDatabase.LoadAssetAtPath<RevoBattle.Player.CharacterDefinition>(path);
+            if (character) return character;
+            character = ScriptableObject.CreateInstance<RevoBattle.Player.CharacterDefinition>();
+            character.characterId = id;
+            character.displayNameEnglish = english;
+            character.displayNameArabic = arabic;
+            character.gender = gender;
+            character.cosmeticNotes = "Original REVO BATTLE character data placeholder. Assign a finished rigged prefab and portrait before production.";
+            AssetDatabase.CreateAsset(character, path);
+            return character;
         }
 
         private static void SeedLocalRoster(MatchRoster roster)
