@@ -27,6 +27,7 @@ namespace RevoBattle.Audio
         private AudioClip pistolShot, smgShot, rifleShot, shotgunShot, sniperShot;
         private AudioClip[] footsteps;
         private AudioClip reload, explosion, hit, zoneWarning, uiClick, dryFire;
+        private AudioClip jump, landing, death;
         private AudioClip desertAmbience, forestAmbience, snowAmbience, quarryAmbience, harborAmbience, relayAmbience;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -81,6 +82,9 @@ namespace RevoBattle.Audio
             zoneWarning = MakeTone("REVO_Zone_Warning", 0.52f, 660f, 0.25f);
             uiClick = MakeTone("REVO_UI_Click", 0.055f, 980f, 0.16f);
             dryFire = MakeImpact("REVO_Dry_Fire", 0.075f, 420f, 0.12f, 0.1f);
+            jump = MakeImpact("REVO_Player_Jump", 0.16f, 190f, 0.28f, 0.16f);
+            landing = MakeImpact("REVO_Player_Landing", 0.2f, 68f, 0.52f, 0.2f);
+            death = MakeImpact("REVO_Player_Eliminated", 0.48f, 58f, 0.72f, 0.42f);
 
             desertAmbience = MakeAmbience("REVO_Ambience_Desert", 0);
             forestAmbience = MakeAmbience("REVO_Ambience_Forest", 1);
@@ -151,6 +155,12 @@ namespace RevoBattle.Audio
             PlayAt(zoneWarning, position, 0.9f, 1f, effectsVolume);
         public void PlayUiClick() => PlayAt(uiClick, Vector3.zero, 1f, 1f, uiVolume, true);
         public void PlayDryFire(Vector3 position) => PlayAt(dryFire, position, 0.8f, 1f, effectsVolume);
+        public void PlayJump(Vector3 position) =>
+            PlayAt(jump, position, 0.62f, Random.Range(0.96f, 1.04f), effectsVolume);
+        public void PlayLanding(Vector3 position, float impact = 1f) =>
+            PlayAt(landing, position, Mathf.Clamp(impact, 0.25f, 1.35f), Random.Range(0.94f, 1.06f), effectsVolume);
+        public void PlayElimination(Vector3 position) =>
+            PlayAt(death, position, 0.9f, Random.Range(0.96f, 1.04f), effectsVolume);
 
         public void SetMasterVolume(float value)
         {
