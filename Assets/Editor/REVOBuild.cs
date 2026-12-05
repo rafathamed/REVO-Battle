@@ -50,7 +50,7 @@ namespace RevoBattle.Editor
                 EditorUserBuildSettings.androidBuildSystem = AndroidBuildSystem.Gradle;
                 PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
                 PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-                PlayerSettings.Android.minSdkVersion = Android最低Sdk();
+                PlayerSettings.Android.minSdkVersion = MinimumAndroidSdk();
                 output = "Builds/Android/REVO-Battle.apk";
             }
             else
@@ -76,7 +76,7 @@ namespace RevoBattle.Editor
             Debug.Log($"REVO BATTLE {target} build succeeded: {output}; size={report.summary.totalSize} bytes.");
         }
 
-        private static AndroidSdkVersions Android最低Sdk()
+        private static AndroidSdkVersions MinimumAndroidSdk()
         {
             return AndroidSdkVersions.AndroidApiLevel26;
         }
