@@ -19,7 +19,15 @@ namespace RevoBattle.Core
         private void OnValidate()
         {
             maxPlayers = Mathf.Clamp(maxPlayers, 2, 10);
+            if (duration != MatchDuration.FiveMinutes &&
+                duration != MatchDuration.FifteenMinutes &&
+                duration != MatchDuration.ThirtyMinutes)
+                duration = MatchDuration.FifteenMinutes;
+
+            initialZoneRadius = Mathf.Max(10f, initialZoneRadius);
             finalZoneRadius = Mathf.Clamp(finalZoneRadius, 2f, initialZoneRadius);
+            safeZoneDamagePerSecond = Mathf.Max(0f, safeZoneDamagePerSecond);
+            warmupSeconds = Mathf.Max(0f, warmupSeconds);
         }
     }
 }
