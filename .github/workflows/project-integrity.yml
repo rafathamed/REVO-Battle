@@ -56,11 +56,23 @@ jobs:
 
           weapon = (root / "Assets/REVO/Scripts/Combat/WeaponController.cs").read_text(encoding="utf-8")
           inventory = (root / "Assets/REVO/Scripts/Items/Inventory.cs").read_text(encoding="utf-8")
-          for token in ("ReloadCoroutine", "ArmorAwareDamage.Apply", "inventory.Count", "inventory.Remove", "AmmoChanged"):
+          for token in ("ReloadCoroutine", "ArmorAwareDamage.Apply", "inventory.Count", "inventory.Remove", "AmmoChanged", "CancelReload"):
               if token not in weapon:
                   raise SystemExit(f"Weapon combat flow is missing required behavior: {token}")
           if "public int Count(string id)" not in inventory:
               raise SystemExit("Inventory stack count API is missing; weapon reserve-ammo reload cannot compile")
+          if "private void OnDisable()" not in weapon or "CancelReload();" not in weapon:
+              raise SystemExit("Weapon reload must be safely cancelled when its component is disabled")
+
+          definition = (root / "Assets/REVO/Scripts/Combat/WeaponDefinition.cs").read_text(encoding="utf-8")
+          for token in ("private void OnValidate()", "magazineSize = Mathf.Clamp", "spreadDegrees = Mathf.Clamp", "ammoType ="):
+              if token not in definition:
+                  raise SystemExit(f"Weapon definition validation is missing: {token}")
+
+          roster = (root / "Assets/REVO/Scripts/Core/MatchRoster.cs").read_text(encoding="utf-8")
+          for token in ("Mathf.Clamp(capacity, 2, 10)", "StringComparison.Ordinal", "player != null", "killerId, id"):
+              if token not in roster:
+                  raise SystemExit(f"Match roster safety validation is missing: {token}")
 
           arena_source = arena_generator.read_text(encoding="utf-8")
           if arena_source.count('"Arena_') != 6:
@@ -96,5 +108,5 @@ jobs:
           if "Mathf.InverseLerp(-2f, -18f, verticalVelocity.y)" not in (root / "Assets/REVO/Scripts/Player/PlayerMotor.cs").read_text(encoding="utf-8"):
               raise SystemExit("Landing intensity must increase with downward impact velocity")
 
-          print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas, combat inventory wiring, connected gameplay audio, and Android/iOS build entry points.")
+          print(f"Project metadata OK; found {len(scripts)} C# scripts, six arenas, validated combat and roster flows, connected gameplay audio, and Android/iOS build entry points.")
           PY
